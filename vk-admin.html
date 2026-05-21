@@ -130,6 +130,10 @@ tr:hover td{background:#f9fafb;}
       style="padding:8px 18px;border-radius:8px;border:2px solid var(--border);background:#f9fafb;color:var(--mu);font-weight:800;font-size:.82rem;cursor:pointer;font-family:inherit;">
       🌐 Landingpages
     </button>
+    <button id="stab-training" onclick="switchSandboxTab('training')"
+      style="padding:8px 18px;border-radius:8px;border:2px solid var(--border);background:#f9fafb;color:var(--mu);font-weight:800;font-size:.82rem;cursor:pointer;font-family:inherit;">
+      ⚙️ Bot Training
+    </button>
   </div>
 
   <!-- BOT TEST -->
@@ -172,6 +176,109 @@ tr:hover td{background:#f9fafb;}
       <div id="lps-list-content" style="padding:16px;">
         <div style="text-align:center;color:var(--mu);padding:20px;">Lade Landingpages...</div>
       </div>
+    </div>
+  </div>
+
+  <!-- BOT TRAINING -->
+  <div id="sandbox-training-content" style="display:none;">
+    <div class="table-box" style="padding:20px;">
+      <div style="font-size:.82rem;color:var(--mu);margin-bottom:16px;">Konfiguriere den Bot für eine Landingpage — je mehr Kontext du gibst, desto besser antwortet er.</div>
+
+      <div style="margin-bottom:16px;">
+        <label style="font-size:.72rem;font-weight:800;color:var(--mu);display:block;margin-bottom:6px;">LANDINGPAGE AUSWÄHLEN</label>
+        <select id="tr-slug" onchange="loadBotConfig()" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;">
+          <option value="">-- LP auswählen --</option>
+        </select>
+      </div>
+
+      <div id="tr-form" style="display:none;">
+        <!-- STANDORT -->
+        <div style="background:#f9fafb;border:1.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;">
+          <div style="font-weight:800;font-size:.82rem;margin-bottom:12px;">📍 Standort &amp; Zugang</div>
+          <div style="margin-bottom:10px;">
+            <label style="font-size:.72rem;font-weight:700;color:var(--mu);display:block;margin-bottom:4px;">Adresse &amp; Anfahrt</label>
+            <textarea id="tr-location" rows="2" placeholder="z.B. Wien 3, Erdbergstraße 12. U3 Erdberg 5 Min zu Fuß." style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;resize:none;"></textarea>
+          </div>
+          <div>
+            <label style="font-size:.72rem;font-weight:700;color:var(--mu);display:block;margin-bottom:4px;">Parken</label>
+            <input id="tr-parking" type="text" placeholder="z.B. Kostenlos direkt vor dem Haus" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;">
+          </div>
+        </div>
+
+        <!-- VERFÜGBARKEIT -->
+        <div style="background:#f9fafb;border:1.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;">
+          <div style="font-weight:800;font-size:.82rem;margin-bottom:12px;">🕐 Verfügbarkeit</div>
+          <input id="tr-availability" type="text" placeholder="z.B. Wochentags ab 18h, Samstag ganztags" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;">
+        </div>
+
+        <!-- PRODUKT -->
+        <div style="background:#f9fafb;border:1.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;">
+          <div style="font-weight:800;font-size:.82rem;margin-bottom:12px;">📖 Produktinfo</div>
+          <div style="margin-bottom:10px;">
+            <label style="font-size:.72rem;font-weight:700;color:var(--mu);display:block;margin-bottom:4px;">Geschichte &amp; Zustand</label>
+            <textarea id="tr-story" rows="3" placeholder="z.B. Gekauft 2019, nur selten genutzt, Originalrechnung und Box vorhanden, keine Kratzer." style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;resize:none;"></textarea>
+          </div>
+          <div>
+            <label style="font-size:.72rem;font-weight:700;color:var(--mu);display:block;margin-bottom:4px;">Transport &amp; Logistik</label>
+            <input id="tr-logistics" type="text" placeholder="z.B. Passt in jeden Kofferraum, 2 Personen empfohlen" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;">
+          </div>
+        </div>
+
+        <!-- VERHANDLUNG -->
+        <div style="background:#f9fafb;border:1.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;">
+          <div style="font-weight:800;font-size:.82rem;margin-bottom:12px;">💰 Verhandlung</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+            <div>
+              <label style="font-size:.72rem;font-weight:700;color:var(--mu);display:block;margin-bottom:4px;">Absolute Untergrenze (privat)</label>
+              <input id="tr-minprice" type="number" placeholder="z.B. 2500" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;">
+              <div style="font-size:.68rem;color:var(--mu);margin-top:3px;">Der Bot kennt diesen Wert — der Käufer nie</div>
+            </div>
+            <div>
+              <label style="font-size:.72rem;font-weight:700;color:var(--mu);display:block;margin-bottom:4px;">Verhandlungston</label>
+              <select id="tr-tone" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;">
+                <option value="freundlich">😊 Freundlich – gibt etwas nach</option>
+                <option value="professionell" selected>💼 Professionell – moderat</option>
+                <option value="hart">🔥 Hart – kaum Nachlass</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <!-- HINWEISE -->
+        <div style="background:#f9fafb;border:1.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;">
+          <div style="font-weight:800;font-size:.82rem;margin-bottom:12px;">📝 Sonstige Hinweise</div>
+          <textarea id="tr-notes" rows="2" placeholder="z.B. Bitte vor Besuch per WhatsApp ankündigen. Keine Barzahlung unter €500." style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;resize:none;"></textarea>
+        </div>
+
+        <!-- CUSTOM Q&A -->
+        <div style="background:#f9fafb;border:1.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
+            <div style="font-weight:800;font-size:.82rem;">💬 Eigene Fragen &amp; Antworten</div>
+            <button onclick="addQA()" style="padding:5px 12px;background:var(--wa);color:#fff;border:none;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">+ Hinzufügen</button>
+          </div>
+          <div style="font-size:.72rem;color:var(--mu);margin-bottom:10px;">Definiere wie der Bot auf spezifische Fragen antwortet.</div>
+          <div id="tr-qa-list"></div>
+        </div>
+
+        <!-- PROMPT PREVIEW -->
+        <div style="margin-bottom:16px;">
+          <button onclick="togglePromptPreview()" style="font-size:.75rem;color:var(--mu);background:none;border:none;cursor:pointer;font-family:inherit;padding:0;">🔍 System-Prompt Vorschau anzeigen</button>
+          <div id="tr-prompt-preview" style="display:none;margin-top:8px;background:#1e1e1e;color:#d4d4d4;border-radius:8px;padding:14px;font-size:.72rem;font-family:monospace;white-space:pre-wrap;max-height:200px;overflow-y:auto;"></div>
+        </div>
+
+        <!-- ACTIONS -->
+        <div style="display:flex;gap:10px;">
+          <button onclick="saveBotConfig()" style="flex:1;padding:14px;background:#1b4332;color:#fff;border:none;border-radius:10px;font-size:.92rem;font-weight:800;cursor:pointer;font-family:inherit;">
+            💾 Konfiguration speichern
+          </button>
+          <button onclick="testBotWithConfig()" style="padding:14px 20px;background:#f0fdf4;border:1.5px solid #86efac;color:#15803d;border-radius:10px;font-size:.92rem;font-weight:800;cursor:pointer;font-family:inherit;">
+            🧪 Sofort testen →
+          </button>
+        </div>
+        <div id="tr-save-status" style="font-size:.78rem;text-align:center;margin-top:8px;"></div>
+      </div>
+
+      <div id="tr-empty" style="text-align:center;color:var(--mu);padding:30px;">Wähle eine Landingpage aus um den Bot zu konfigurieren.</div>
     </div>
   </div>
 
@@ -979,7 +1086,8 @@ function switchSandboxTab(tab) {
   document.getElementById('sandbox-bot-content').style.display = tab==='bot' ? 'block' : 'none';
   document.getElementById('sandbox-report-content').style.display = tab==='report' ? 'block' : 'none';
   document.getElementById('sandbox-lps-content').style.display = tab==='lps' ? 'block' : 'none';
-  var tabs = {bot:'stab-bot', report:'stab-report', lps:'stab-lps'};
+  document.getElementById('sandbox-training-content').style.display = tab==='training' ? 'block' : 'none';
+  var tabs = {bot:'stab-bot', report:'stab-report', lps:'stab-lps', training:'stab-training'};
   Object.keys(tabs).forEach(function(t) {
     var btn = document.getElementById(tabs[t]);
     if (!btn) return;
@@ -990,6 +1098,7 @@ function switchSandboxTab(tab) {
   });
   if (tab === 'report') rtInit();
   if (tab === 'lps') loadLPsList();
+  if (tab === 'training') initBotTraining();
 }
 
 // ── REPORT TEST ───────────────────────────────────────────────
@@ -1190,6 +1299,183 @@ async function loadLPsList() {
     container.innerHTML = '<div style="color:var(--red);padding:16px;">Fehler: ' + e.message + '</div>';
   }
 }
+
+// ── BOT TRAINING ─────────────────────────────────────────────
+var _botQAs = [];
+var _currentTrainingSlug = null;
+
+function initBotTraining() {
+  loadSandboxLPs(); // reuse existing LP loader
+  var sel = document.getElementById('tr-slug');
+  if (!sel) return;
+  // Populate from sandbox-slug options
+  setTimeout(function() {
+    var src = document.getElementById('sandbox-slug');
+    if (src && src.options.length > 1) {
+      sel.innerHTML = src.innerHTML;
+    }
+  }, 500);
+}
+
+async function loadBotConfig() {
+  var slug = document.getElementById('tr-slug').value;
+  if (!slug) {
+    document.getElementById('tr-form').style.display = 'none';
+    document.getElementById('tr-empty').style.display = 'block';
+    return;
+  }
+  _currentTrainingSlug = slug;
+  document.getElementById('tr-form').style.display = 'block';
+  document.getElementById('tr-empty').style.display = 'none';
+
+  try {
+    var r = await fetch(API + '/api/vk/admin/bot-config/' + slug);
+    var cfg = r.ok ? await r.json() : {};
+    document.getElementById('tr-location').value = cfg.location || '';
+    document.getElementById('tr-parking').value = cfg.parking || '';
+    document.getElementById('tr-availability').value = cfg.availability || '';
+    document.getElementById('tr-story').value = cfg.product_story || '';
+    document.getElementById('tr-logistics').value = cfg.logistics || '';
+    document.getElementById('tr-minprice').value = cfg.min_price || '';
+    document.getElementById('tr-tone').value = cfg.tone || 'professionell';
+    document.getElementById('tr-notes').value = cfg.notes || '';
+    _botQAs = cfg.qa_pairs || [];
+    renderQAs();
+    updatePromptPreview();
+  } catch(e) {
+    _botQAs = [];
+    renderQAs();
+  }
+}
+
+function getBotConfigFromForm() {
+  return {
+    location: document.getElementById('tr-location').value.trim(),
+    parking: document.getElementById('tr-parking').value.trim(),
+    availability: document.getElementById('tr-availability').value.trim(),
+    product_story: document.getElementById('tr-story').value.trim(),
+    logistics: document.getElementById('tr-logistics').value.trim(),
+    min_price: parseFloat(document.getElementById('tr-minprice').value) || null,
+    tone: document.getElementById('tr-tone').value,
+    notes: document.getElementById('tr-notes').value.trim(),
+    qa_pairs: _botQAs.filter(function(qa) { return qa.q && qa.a; })
+  };
+}
+
+async function saveBotConfig() {
+  if (!_currentTrainingSlug) return;
+  var status = document.getElementById('tr-save-status');
+  status.textContent = '⏳ Speichern...';
+  status.style.color = 'var(--mu)';
+  try {
+    var r = await fetch(API + '/api/vk/admin/bot-config/' + _currentTrainingSlug, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(getBotConfigFromForm())
+    });
+    if (r.ok) {
+      status.textContent = '✅ Gespeichert!';
+      status.style.color = '#15803d';
+      setTimeout(function() { status.textContent = ''; }, 3000);
+    } else {
+      throw new Error();
+    }
+  } catch(e) {
+    status.textContent = '❌ Fehler beim Speichern';
+    status.style.color = '#dc2626';
+  }
+}
+
+function testBotWithConfig() {
+  if (!_currentTrainingSlug) return;
+  saveBotConfig();
+  // Switch to Bot Test and select this LP
+  setTimeout(function() {
+    switchSandboxTab('bot');
+    var sel = document.getElementById('sandbox-slug');
+    if (sel) {
+      sel.value = _currentTrainingSlug;
+      resetSandbox();
+    }
+  }, 800);
+}
+
+function addQA() {
+  _botQAs.push({ q: '', a: '' });
+  renderQAs();
+}
+
+function removeQA(idx) {
+  _botQAs.splice(idx, 1);
+  renderQAs();
+}
+
+function renderQAs() {
+  var list = document.getElementById('tr-qa-list');
+  if (!list) return;
+  if (!_botQAs.length) {
+    list.innerHTML = '<div style="font-size:.78rem;color:var(--mu);text-align:center;padding:10px;">Noch keine Q&amp;As definiert</div>';
+    return;
+  }
+  list.innerHTML = _botQAs.map(function(qa, i) {
+    return '<div style="background:#fff;border:1px solid var(--border);border-radius:8px;padding:10px;margin-bottom:8px;">' +
+      '<div style="display:flex;gap:6px;margin-bottom:6px;align-items:center;">' +
+        '<span style="font-size:.68rem;font-weight:700;color:var(--mu);width:24px;flex-shrink:0;">F:</span>' +
+        '<input value="' + esc(qa.q) + '" placeholder="Wenn Käufer fragt..." oninput="_botQAs[' + i + '].q=this.value" style="flex:1;padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:.82rem;font-family:inherit;">' +
+        '<button onclick="removeQA(' + i + ')" style="padding:4px 8px;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;border-radius:6px;font-size:.72rem;cursor:pointer;font-family:inherit;">✕</button>' +
+      '</div>' +
+      '<div style="display:flex;gap:6px;align-items:flex-start;">' +
+        '<span style="font-size:.68rem;font-weight:700;color:#15803d;width:24px;flex-shrink:0;padding-top:7px;">A:</span>' +
+        '<textarea placeholder="Bot antwortet..." oninput="_botQAs[' + i + '].a=this.value" rows="2" style="flex:1;padding:6px 10px;border:1px solid var(--border);border-radius:6px;font-size:.82rem;font-family:inherit;resize:none;">' + esc(qa.a) + '</textarea>' +
+      '</div></div>';
+  }).join('');
+}
+
+function buildPromptPreview(cfg) {
+  var lines = [];
+  lines.push('Du bist ein Verkaufsassistent.');
+  lines.push('Verhandlungston: ' + (cfg.tone || 'professionell'));
+  if (cfg.min_price) lines.push('Untergrenze (INTERN, NIEMALS nennen): €' + cfg.min_price);
+  if (cfg.location) lines.push('
+STANDORT: ' + cfg.location);
+  if (cfg.parking) lines.push('PARKEN: ' + cfg.parking);
+  if (cfg.availability) lines.push('VERFÜGBARKEIT: ' + cfg.availability);
+  if (cfg.product_story) lines.push('
+PRODUKT: ' + cfg.product_story);
+  if (cfg.logistics) lines.push('TRANSPORT: ' + cfg.logistics);
+  if (cfg.notes) lines.push('
+HINWEISE: ' + cfg.notes);
+  if (cfg.qa_pairs && cfg.qa_pairs.length) {
+    lines.push('
+HÄUFIGE FRAGEN:');
+    cfg.qa_pairs.forEach(function(qa) {
+      if (qa.q && qa.a) lines.push('F: ' + qa.q + '
+A: ' + qa.a);
+    });
+  }
+  return lines.join('
+');
+}
+
+function togglePromptPreview() {
+  var el = document.getElementById('tr-prompt-preview');
+  if (!el) return;
+  if (el.style.display === 'none') {
+    el.style.display = 'block';
+    el.textContent = buildPromptPreview(getBotConfigFromForm());
+  } else {
+    el.style.display = 'none';
+  }
+}
+
+function updatePromptPreview() {
+  var el = document.getElementById('tr-prompt-preview');
+  if (el && el.style.display !== 'none') {
+    el.textContent = buildPromptPreview(getBotConfigFromForm());
+  }
+}
+
+
 
 function showToast(msg) {
   const t = document.getElementById('toast');
