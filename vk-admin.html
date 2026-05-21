@@ -250,6 +250,24 @@ tr:hover td{background:#f9fafb;}
           <textarea id="tr-notes" rows="2" placeholder="z.B. Bitte vor Besuch per WhatsApp ankündigen. Keine Barzahlung unter €500." style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;resize:none;"></textarea>
         </div>
 
+        <!-- EMOTIONALER PITCH -->
+        <div style="background:linear-gradient(135deg,#1b4332,#2d7a4f);border-radius:10px;padding:16px;margin-bottom:12px;color:#fff;">
+          <div style="font-weight:800;font-size:.85rem;margin-bottom:6px;">🎯 Emotionaler Verkaufspitch</div>
+          <div style="font-size:.75rem;opacity:.85;margin-bottom:12px;">Warum WILL jemand dieses Produkt? Welches Gefühl, Status oder Lifestyle vermittelt es? Der Bot setzt das taktisch ein wenn der Käufer zögert.</div>
+          <div style="margin-bottom:10px;">
+            <label style="font-size:.72rem;font-weight:700;opacity:.8;display:block;margin-bottom:4px;">Das Produkt steht für...</label>
+            <textarea id="tr-emotion" rows="3" placeholder="z.B. Ein Breitling ist nicht einfach eine Uhr — das ist das Ding das du anschaust bevor du ins Meeting gehst und weißt: ich bin bereit. Jeder der ihn kennt weiß was er bedeutet." style="width:100%;padding:9px 12px;border:none;border-radius:8px;font-size:.85rem;font-family:inherit;resize:none;background:rgba(255,255,255,.12);color:#fff;::placeholder-color:rgba(255,255,255,.5);"></textarea>
+          </div>
+          <div style="margin-bottom:10px;">
+            <label style="font-size:.72rem;font-weight:700;opacity:.8;display:block;margin-bottom:4px;">FOMO — Warum jetzt kaufen?</label>
+            <input id="tr-fomo" type="text" placeholder="z.B. Dieses Modell wird nicht mehr produziert. Wer wartet, wartet zu lang." style="width:100%;padding:9px 12px;border:none;border-radius:8px;font-size:.85rem;font-family:inherit;background:rgba(255,255,255,.12);color:#fff;">
+          </div>
+          <div>
+            <label style="font-size:.72rem;font-weight:700;opacity:.8;display:block;margin-bottom:4px;">Zielgruppe — Wer kauft das typischerweise?</label>
+            <input id="tr-persona" type="text" placeholder="z.B. Erfolgreiche Männer 35-55, die wissen was sie wollen und nicht lange feilschen." style="width:100%;padding:9px 12px;border:none;border-radius:8px;font-size:.85rem;font-family:inherit;background:rgba(255,255,255,.12);color:#fff;">
+          </div>
+        </div>
+
         <!-- CUSTOM Q&A -->
         <div style="background:#f9fafb;border:1.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
@@ -1339,6 +1357,9 @@ async function loadBotConfig() {
     document.getElementById('tr-minprice').value = cfg.min_price || '';
     document.getElementById('tr-tone').value = cfg.tone || 'professionell';
     document.getElementById('tr-notes').value = cfg.notes || '';
+    document.getElementById('tr-emotion').value = cfg.emotion || '';
+    document.getElementById('tr-fomo').value = cfg.fomo || '';
+    document.getElementById('tr-persona').value = cfg.persona || '';
     _botQAs = cfg.qa_pairs || [];
     renderQAs();
     updatePromptPreview();
@@ -1445,6 +1466,13 @@ PRODUKT: ' + cfg.product_story);
   if (cfg.logistics) lines.push('TRANSPORT: ' + cfg.logistics);
   if (cfg.notes) lines.push('
 HINWEISE: ' + cfg.notes);
+  if (cfg.emotion || cfg.fomo || cfg.persona) {
+    lines.push('
+🎯 EMOTIONAL SELLING:');
+    if (cfg.emotion) lines.push('Produkt steht für: ' + cfg.emotion);
+    if (cfg.fomo) lines.push('FOMO: ' + cfg.fomo);
+    if (cfg.persona) lines.push('Zielgruppe: ' + cfg.persona);
+  }
   if (cfg.qa_pairs && cfg.qa_pairs.length) {
     lines.push('
 HÄUFIGE FRAGEN:');
