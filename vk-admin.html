@@ -1457,32 +1457,25 @@ function buildPromptPreview(cfg) {
   lines.push('Du bist ein Verkaufsassistent.');
   lines.push('Verhandlungston: ' + (cfg.tone || 'professionell'));
   if (cfg.min_price) lines.push('Untergrenze (INTERN, NIEMALS nennen): €' + cfg.min_price);
-  if (cfg.location) lines.push('
-STANDORT: ' + cfg.location);
+  if (cfg.location) lines.push('STANDORT: ' + cfg.location);
   if (cfg.parking) lines.push('PARKEN: ' + cfg.parking);
   if (cfg.availability) lines.push('VERFÜGBARKEIT: ' + cfg.availability);
-  if (cfg.product_story) lines.push('
-PRODUKT: ' + cfg.product_story);
+  if (cfg.product_story) lines.push('PRODUKT: ' + cfg.product_story);
   if (cfg.logistics) lines.push('TRANSPORT: ' + cfg.logistics);
-  if (cfg.notes) lines.push('
-HINWEISE: ' + cfg.notes);
+  if (cfg.notes) lines.push('HINWEISE: ' + cfg.notes);
   if (cfg.emotion || cfg.fomo || cfg.persona) {
-    lines.push('
-🎯 EMOTIONAL SELLING:');
+    lines.push('EMOTIONAL SELLING:');
     if (cfg.emotion) lines.push('Produkt steht für: ' + cfg.emotion);
     if (cfg.fomo) lines.push('FOMO: ' + cfg.fomo);
     if (cfg.persona) lines.push('Zielgruppe: ' + cfg.persona);
   }
   if (cfg.qa_pairs && cfg.qa_pairs.length) {
-    lines.push('
-HÄUFIGE FRAGEN:');
+    lines.push('HÄUFIGE FRAGEN:');
     cfg.qa_pairs.forEach(function(qa) {
-      if (qa.q && qa.a) lines.push('F: ' + qa.q + '
-A: ' + qa.a);
+      if (qa.q && qa.a) lines.push('F: ' + qa.q + ' → A: ' + qa.a);
     });
   }
-  return lines.join('
-');
+  return lines.join('\n');
 }
 
 function togglePromptPreview() {
