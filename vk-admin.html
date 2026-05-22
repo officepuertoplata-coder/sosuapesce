@@ -348,7 +348,10 @@ tr:hover td{background:#f9fafb;}
               <div style="font-weight:800;font-size:.82rem;margin-bottom:2px;">🔄 Feature → Nutzen Übersetzung</div>
               <div style="font-size:.72rem;color:var(--mu);">Bot nennt NIEMALS Features — nur den Nutzen für den Käufer.</div>
             </div>
-            <button onclick="addFN()" style="padding:5px 12px;background:var(--wa);color:#fff;border:none;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">+ Hinzufügen</button>
+            <div style="display:flex;gap:6px;">
+              <button onclick="openKiListModal('fn')" style="padding:5px 12px;background:#059669;color:#fff;border:none;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">🤖 KI generiert</button>
+              <button onclick="addFN()" style="padding:5px 12px;background:var(--wa);color:#fff;border:none;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">+ Hinzufügen</button>
+            </div>
           </div>
           <div style="display:grid;grid-template-columns:1fr 16px 1fr 32px;gap:6px;margin-bottom:8px;padding:0 2px;">
             <div style="font-size:.68rem;font-weight:700;color:var(--mu);">EIGENSCHAFT / FEATURE</div>
@@ -371,7 +374,10 @@ tr:hover td{background:#f9fafb;}
         <div style="background:#f9fafb;border:1.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;">
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
             <div style="font-weight:800;font-size:.82rem;">💬 Eigene Fragen &amp; Antworten</div>
-            <button onclick="addQA()" style="padding:5px 12px;background:var(--wa);color:#fff;border:none;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">+ Hinzufügen</button>
+            <div style="display:flex;gap:6px;">
+              <button onclick="openKiListModal('qa')" style="padding:5px 12px;background:#059669;color:#fff;border:none;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">🤖 KI generiert</button>
+              <button onclick="addQA()" style="padding:5px 12px;background:var(--wa);color:#fff;border:none;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">+ Hinzufügen</button>
+            </div>
           </div>
           <div style="font-size:.72rem;color:var(--mu);margin-bottom:10px;">Definiere wie der Bot auf spezifische Fragen antwortet.</div>
           <div id="tr-qa-list"></div>
@@ -1947,11 +1953,138 @@ function applyRefineModal() {
   showToast('✅ Übernommen!');
 }
 
+// ── KI LIST MODAL ─────────────────────────────────────────────
+var _kiListType = null;
+var _kiListData = null;
+
+function openKiListModal(type) {
+  _kiListType = type;
+  _kiListData = null;
+  var titleEl = document.getElementById('klm-title');
+  var subEl = document.getElementById('klm-sub');
+  var resultEl = document.getElementById('klm-result');
+  var applyBtn = document.getElementById('klm-apply-btn');
+  if (type === 'fn') {
+    titleEl.textContent = '🔄 Feature → Nutzen generieren';
+    subEl.textContent = 'KI erstellt automatisch Paare für dein Produkt';
+  } else {
+    titleEl.textContent = '💬 FAQ generieren';
+    subEl.textContent = 'KI erstellt typische Käufer-Fragen & Antworten';
+  }
+  document.getElementById('klm-hint').value = '';
+  resultEl.style.display = 'none';
+  applyBtn.style.display = 'none';
+  document.getElementById('ki-list-modal').style.display = 'flex';
+}
+
+function closeKiListModal() {
+  document.getElementById('ki-list-modal').style.display = 'none';
+}
+
+async function runKiList() {
+  var hint = document.getElementById('klm-hint').value.trim();
+  var genBtn = document.getElementById('klm-gen-btn');
+  var resultEl = document.getElementById('klm-result');
+  genBtn.textContent = '⏳ Generiert...'; genBtn.disabled = true;
+  resultEl.style.display = 'none';
+  try {
+    var r = await fetch(API + '/api/vk/admin/bot-ai-list', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        type: _kiListType,
+        hint: hint,
+        slug: _currentTrainingSlug || ''
+      })
+    });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Fehler');
+    _kiListData = d.items;
+    // Render preview
+    resultEl.innerHTML = (_kiListData || []).map(function(item, i) {
+      if (_kiListType === 'fn') {
+        return '<div style="padding:7px 0;border-bottom:1px solid #d1fae5;display:flex;gap:8px;align-items:flex-start;">' +
+          '<span style="font-weight:700;color:#374151;flex:1;">' + esc(item.feature || '') + '</span>' +
+          '<span style="color:#6b7280;font-size:.78rem;">→</span>' +
+          '<span style="color:#065f46;font-weight:600;flex:1.5;">' + esc(item.benefit || '') + '</span></div>';
+      } else {
+        return '<div style="padding:7px 0;border-bottom:1px solid #d1fae5;">' +
+          '<div style="font-weight:700;color:#374151;font-size:.82rem;margin-bottom:3px;">❓ ' + esc(item.q || '') + '</div>' +
+          '<div style="color:#065f46;font-size:.8rem;">💬 ' + esc(item.a || '') + '</div></div>';
+      }
+    }).join('');
+    resultEl.style.display = 'block';
+    document.getElementById('klm-apply-btn').style.display = 'block';
+  } catch(e) {
+    resultEl.innerHTML = '<span style="color:#dc2626;">❌ ' + e.message + '</span>';
+    resultEl.style.display = 'block';
+  } finally {
+    genBtn.textContent = '🤖 KI Liste generieren'; genBtn.disabled = false;
+  }
+}
+
+function applyKiList() {
+  if (!_kiListData) return;
+  if (_kiListType === 'fn') {
+    _botFNs = _kiListData.map(function(item) {
+      return { feature: item.feature || '', benefit: item.benefit || '' };
+    });
+    renderFNs();
+  } else {
+    _botQAs = _kiListData.map(function(item) {
+      return { q: item.q || '', a: item.a || '' };
+    });
+    renderQAs();
+  }
+  closeKiListModal();
+  showToast('✅ ' + _kiListData.length + ' Einträge übernommen!');
+}
+
 // Close modal on backdrop click
 document.addEventListener('click', function(e) {
   var modal = document.getElementById('refine-modal');
   if (e.target === modal) closeRefineModal();
 });
 </script>
+
+<!-- ═══ REFINE MODAL ═══ -->
+<div id="refine-modal" onclick="if(event.target===this)closeRefineModal()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:500px;box-shadow:0 20px 60px rgba(0,0,0,.35);">
+    <div style="background:linear-gradient(135deg,#1d4ed8,#3b82f6);padding:16px 20px;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between;">
+      <div><div style="color:#fff;font-weight:800;font-size:.95rem;">✨ Mit KI verfeinern</div><div id="rm-label" style="color:rgba(255,255,255,.8);font-size:.72rem;margin-top:1px;"></div></div>
+      <button onclick="closeRefineModal()" style="background:rgba(255,255,255,.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:.95rem;font-family:inherit;line-height:1;">✕</button>
+    </div>
+    <div style="padding:18px 20px;">
+      <div style="font-size:.72rem;font-weight:700;color:#9ca3af;margin-bottom:6px;text-transform:uppercase;letter-spacing:.05em;">Aktueller Text</div>
+      <div id="rm-current" style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:10px 12px;font-size:.82rem;color:#374151;margin-bottom:14px;line-height:1.6;max-height:72px;overflow-y:auto;"></div>
+      <div style="font-size:.72rem;font-weight:700;color:#9ca3af;margin-bottom:8px;text-transform:uppercase;letter-spacing:.05em;">Anweisung</div>
+      <div id="rm-presets" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px;"></div>
+      <input id="rm-input" placeholder="Eigene Anweisung..." style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.83rem;font-family:inherit;margin-bottom:14px;box-sizing:border-box;color:#1a1a1a;">
+      <div id="rm-result" style="display:none;background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:11px 14px;font-size:.83rem;color:#1a1a1a;margin-bottom:14px;line-height:1.7;font-weight:500;"></div>
+      <div style="display:flex;gap:8px;">
+        <button onclick="runRefineModal()" id="rm-gen-btn" style="flex:1;padding:11px;background:#3b82f6;border:none;color:#fff;border-radius:8px;font-weight:800;font-size:.83rem;cursor:pointer;font-family:inherit;">🤖 Generieren</button>
+        <button onclick="applyRefineModal()" id="rm-apply-btn" style="flex:1;padding:11px;background:#22c55e;border:none;color:#fff;border-radius:8px;font-weight:800;font-size:.83rem;cursor:pointer;font-family:inherit;display:none;">✅ Übernehmen</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══ KI LIST MODAL ═══ -->
+<div id="ki-list-modal" onclick="if(event.target===this)closeKiListModal()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:16px;">
+  <div style="background:#fff;border-radius:16px;width:100%;max-width:540px;box-shadow:0 20px 60px rgba(0,0,0,.35);">
+    <div style="background:linear-gradient(135deg,#065f46,#059669);padding:16px 20px;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between;">
+      <div><div id="klm-title" style="color:#fff;font-weight:800;font-size:.95rem;"></div><div id="klm-sub" style="color:rgba(255,255,255,.8);font-size:.72rem;margin-top:1px;"></div></div>
+      <button onclick="closeKiListModal()" style="background:rgba(255,255,255,.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:.95rem;font-family:inherit;line-height:1;">✕</button>
+    </div>
+    <div style="padding:18px 20px;">
+      <input id="klm-hint" placeholder="Optionaler Hinweis (z.B. Fokus auf Luxus, Zielgruppe 40+...)" style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.83rem;font-family:inherit;margin-bottom:14px;box-sizing:border-box;color:#1a1a1a;">
+      <div id="klm-result" style="display:none;background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:12px 14px;margin-bottom:14px;max-height:280px;overflow-y:auto;"></div>
+      <div style="display:flex;gap:8px;">
+        <button onclick="runKiList()" id="klm-gen-btn" style="flex:1;padding:11px;background:#059669;border:none;color:#fff;border-radius:8px;font-weight:800;font-size:.83rem;cursor:pointer;font-family:inherit;">🤖 KI Liste generieren</button>
+        <button onclick="applyKiList()" id="klm-apply-btn" style="flex:1;padding:11px;background:#22c55e;border:none;color:#fff;border-radius:8px;font-weight:800;font-size:.83rem;cursor:pointer;font-family:inherit;display:none;">✅ Alle übernehmen</button>
+      </div>
+    </div>
+  </div>
+</div>
 </body>
 </html>
