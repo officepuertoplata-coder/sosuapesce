@@ -232,6 +232,7 @@ tr:hover td{background:#f9fafb;}
               <option value="">-- Vorlage auswählen --</option>
             </select>
             <button onclick="loadTemplate()" style="padding:8px 14px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit;">Laden</button>
+            <button onclick="loadTemplatesList()" title="Vorlagen neu laden" style="padding:8px 10px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:8px;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit;">🔄</button>
             <button onclick="deleteTemplate()" style="padding:8px 10px;background:rgba(239,68,68,.3);border:1px solid rgba(239,68,68,.4);color:#fff;border-radius:8px;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit;">🗑</button>
           </div>
           <div style="display:flex;gap:8px;">
@@ -1433,6 +1434,7 @@ async function loadBotConfig() {
   _currentTrainingSlug = slug;
   document.getElementById('tr-form').style.display = 'block';
   document.getElementById('tr-empty').style.display = 'none';
+  if (!_templates.length) loadTemplatesList();
 
   try {
     var r = await fetch(API + '/api/vk/admin/bot-config/' + slug);
@@ -1638,6 +1640,8 @@ async function loadTemplatesList() {
     if (!r.ok) return;
     _templates = await r.json();
     populateTemplatesList();
+    // Retry after 300ms in case DOM not ready
+    setTimeout(populateTemplatesList, 300);
   } catch(e) { console.error('loadTemplatesList error:', e); }
 }
 
