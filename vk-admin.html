@@ -553,7 +553,7 @@ tr:hover td{background:#f9fafb;}
   </div>
 </div>
 
-<div id="section-coupons" style="display:none;">
+<div id="section-coupons" style="display:none; background:red; min-height:200px; padding:20px;">
     <div class="table-box">
       <div class="table-hd">
         <h2>🎟️ Gutschein-Codes</h2>
@@ -895,14 +895,10 @@ async function deleteSession(id, phone) {
 }
 
 function showSection(name) {
-  console.log('showSection called:', name);
-  var el = document.getElementById('section-coupons');
-  console.log('section-coupons element:', el ? 'EXISTS' : 'NULL', el ? 'display before:'+el.style.display : '');
   document.getElementById('section-coupons').style.display  = name === 'coupons'   ? 'block' : 'none';
   document.getElementById('section-business').style.display = name === 'business'  ? 'block' : 'none';
   document.getElementById('section-orders').style.display   = name === 'orders'    ? 'block' : 'none';
   document.getElementById('section-aiconfig').style.display = name === 'aiconfig'  ? 'block' : 'none';
-  console.log('section-coupons display after:', document.getElementById('section-coupons').style.display);
   var ve = document.getElementById('section-verkaeufe');
   if (ve) ve.style.display = name === 'verkaeufe' ? 'block' : 'none';
   var bs = document.getElementById('section-botsandbox');
@@ -922,12 +918,9 @@ function toggleNewCoupon() {
 }
 
 async function loadCoupons() {
-  console.log('loadCoupons called, fetching...');
   try {
     var r = await fetch(API + '/api/vk/admin/coupons');
-    console.log('loadCoupons response status:', r.status);
     var coupons = await r.json() || [];
-    console.log('loadCoupons data:', coupons.length, 'items');
     var tbody = document.getElementById('couponsList');
     if (!coupons.length) { tbody.innerHTML = '<tr><td colspan="8" class="msg">Keine Gutscheine</td></tr>'; return; }
     tbody.innerHTML = coupons.map(function(c) {
