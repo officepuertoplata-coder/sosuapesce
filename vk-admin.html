@@ -125,11 +125,23 @@ tr:hover td{background:#f9fafb;}
     grid-row: 1 / 3;
     align-self: center;
   }
-  /* Header rows */
-  [id="tr-fn-list"] ~ div[style*="grid-template-columns"],
+  /* Values/FOMO rows - make readable on mobile */
   [style*="grid-template-columns:140px 1fr 28px"],
   [style*="grid-template-columns:130px 1fr 28px"] {
-    display: none !important;
+    grid-template-columns: 1fr 28px !important;
+    grid-template-rows: auto auto !important;
+  }
+  [style*="grid-template-columns:140px 1fr 28px"] > input:first-child,
+  [style*="grid-template-columns:130px 1fr 28px"] > input:first-child {
+    grid-column: 1; grid-row: 1;
+  }
+  [style*="grid-template-columns:140px 1fr 28px"] > input:last-of-type,
+  [style*="grid-template-columns:130px 1fr 28px"] > input:last-of-type {
+    grid-column: 1; grid-row: 2;
+  }
+  [style*="grid-template-columns:140px 1fr 28px"] > button,
+  [style*="grid-template-columns:130px 1fr 28px"] > button {
+    grid-column: 2; grid-row: 1 / 3; align-self: center;
   }
 
   /* VERHANDLUNG GRID */
