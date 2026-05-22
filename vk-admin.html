@@ -1401,23 +1401,25 @@ var _currentTrainingSlug = null;
 async function initBotTraining() {
   var sel = document.getElementById('tr-slug');
   if (!sel) return;
-  // Try copy from sandbox-slug first (fast)
-  var src = document.getElementById('sandbox-slug');
-  if (src && src.options.length > 1) {
-    sel.innerHTML = src.innerHTML;
-  } else {
-    try {
-      var r = await fetch(API + '/api/vk/admin/active-lps');
-      var lps = r.ok ? await r.json() : [];
-      sel.innerHTML = '<option value="">-- LP auswählen --</option>';
-      lps.forEach(function(lp) {
-        sel.innerHTML += '<option value="' + lp.slug + '">' + (lp.title || lp.slug) + '</option>';
-      });
-    } catch(e) {}
+  // Load LPs - reuse same endpoint as Bot Test tab
+  try {
+    var r = await fetch(API + '/api/vk/admin/active-lps');
+    var lps = r.ok ? await r.json() : [];
+    sel.innerHTML = '<option value="">-- LP auswählen --</option>';
+    (lps || []).forEach(function(lp) {
+      var label = (lp.title || lp.slug) + (lp.sale_price ? ' – EUR ' + lp.sale_price : '');
+      sel.innerHTML += '<option value="' + lp.slug + '">' + label + '</option>';
+    });
+    // Also sync to sandbox-slug if empty
+    var src = document.getElementById('sandbox-slug');
+    if (src && src.options.length <= 1) src.innerHTML = sel.innerHTML;
+  } catch(e) {
+    // Fallback: copy from sandbox-slug
+    var src = document.getElementById('sandbox-slug');
+    if (src && src.options.length > 1) sel.innerHTML = src.innerHTML;
   }
   var params = new URLSearchParams(location.search);
   if (params.get('slug')) { sel.value = params.get('slug'); loadBotConfig(); }
-  // Load templates AFTER DOM is ready
   await loadTemplatesList();
 }
 
