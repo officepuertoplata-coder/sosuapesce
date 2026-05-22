@@ -224,6 +224,23 @@ tr:hover td{background:#f9fafb;}
           </div>
         </div>
 
+        <!-- VORLAGEN BIBLIOTHEK -->
+        <div style="background:linear-gradient(135deg,#1e3a5f,#2d6a9f);border-radius:10px;padding:14px 16px;margin-bottom:16px;color:#fff;">
+          <div style="font-weight:800;font-size:.82rem;margin-bottom:10px;">📚 Vorlagen-Bibliothek</div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <select id="tr-template-sel" style="flex:1;padding:8px 12px;border:none;border-radius:8px;font-size:.82rem;font-family:inherit;background:rgba(255,255,255,.15);color:#fff;">
+              <option value="">-- Vorlage auswählen --</option>
+            </select>
+            <button onclick="loadTemplate()" style="padding:8px 14px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit;">Laden</button>
+            <button onclick="deleteTemplate()" style="padding:8px 10px;background:rgba(239,68,68,.3);border:1px solid rgba(239,68,68,.4);color:#fff;border-radius:8px;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit;">🗑</button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input id="tr-template-name" placeholder="Name der neuen Vorlage..." style="flex:1;padding:8px 12px;border:none;border-radius:8px;font-size:.82rem;font-family:inherit;background:rgba(255,255,255,.15);color:#fff;">
+            <button onclick="saveTemplate()" style="padding:8px 14px;background:#25D366;border:none;color:#fff;border-radius:8px;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit;">💾 Als Vorlage speichern</button>
+          </div>
+          <div id="tr-template-status" style="font-size:.72rem;margin-top:6px;opacity:.8;"></div>
+        </div>
+
         <!-- STANDORT -->
         <div style="background:#f9fafb;border:1.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;">
           <div style="font-weight:800;font-size:.82rem;margin-bottom:12px;">📍 Standort &amp; Zugang</div>
@@ -1174,7 +1191,7 @@ function switchSandboxTab(tab) {
   });
   if (tab === 'report') rtInit();
   if (tab === 'lps') loadLPsList();
-  if (tab === 'training') initBotTraining();
+  if (tab === 'training') { initBotTraining(); loadTemplatesList(); }
 }
 
 // ── REPORT TEST ───────────────────────────────────────────────
@@ -1611,6 +1628,98 @@ function updatePromptPreview() {
   }
 }
 
+
+
+// ── VORLAGEN BIBLIOTHEK ───────────────────────────────────────
+var _templates = [];
+
+async function loadTemplatesList() {
+  try {
+    var r = await fetch(API + '/api/vk/admin/bot-templates');
+    if (!r.ok) return;
+    _templates = await r.json();
+    var sel = document.getElementById('tr-template-sel');
+    if (!sel) return;
+    sel.innerHTML = '<option value="">-- Vorlage auswählen --</option>';
+    _templates.forEach(function(t) {
+      sel.innerHTML += '<option value="' + t.id + '">' + esc(t.name) + '</option>';
+    });
+  } catch(e) {}
+}
+
+function loadTemplate() {
+  var sel = document.getElementById('tr-template-sel');
+  var status = document.getElementById('tr-template-status');
+  if (!sel || !sel.value) return;
+  var tpl = _templates.find(function(t) { return t.id === sel.value; });
+  if (!tpl || !tpl.bot_config) return;
+  var cfg = tpl.bot_config;
+  // Populate all form fields
+  if (document.getElementById('tr-botname')) document.getElementById('tr-botname').value = cfg.bot_name || '';
+  if (document.getElementById('tr-context')) document.getElementById('tr-context').value = cfg.context || 'privat';
+  var langs = cfg.languages || ['Deutsch','English','Español'];
+  ['de','en','es','fr','it'].forEach(function(l) {
+    var el = document.getElementById('tr-lang-' + l);
+    if (el) el.checked = langs.includes({de:'Deutsch',en:'English',es:'Español',fr:'Français',it:'Italiano'}[l]);
+  });
+  if (document.getElementById('tr-location')) document.getElementById('tr-location').value = cfg.location || '';
+  if (document.getElementById('tr-parking')) document.getElementById('tr-parking').value = cfg.parking || '';
+  if (document.getElementById('tr-availability')) document.getElementById('tr-availability').value = cfg.availability || '';
+  if (document.getElementById('tr-story')) document.getElementById('tr-story').value = cfg.product_story || '';
+  if (document.getElementById('tr-logistics')) document.getElementById('tr-logistics').value = cfg.logistics || '';
+  if (document.getElementById('tr-minprice')) document.getElementById('tr-minprice').value = cfg.min_price || '';
+  if (document.getElementById('tr-tone')) document.getElementById('tr-tone').value = cfg.tone || 'professionell';
+  if (document.getElementById('tr-notes')) document.getElementById('tr-notes').value = cfg.notes || '';
+  if (document.getElementById('tr-emotion')) document.getElementById('tr-emotion').value = cfg.emotion || '';
+  if (document.getElementById('tr-fomo')) document.getElementById('tr-fomo').value = cfg.fomo || '';
+  if (document.getElementById('tr-persona')) document.getElementById('tr-persona').value = cfg.persona || '';
+  _botFNs = cfg.feature_benefits || [];
+  _botQAs = cfg.qa_pairs || [];
+  renderFNs();
+  renderQAs();
+  if (status) { status.textContent = '✅ Vorlage "' + tpl.name + '" geladen'; }
+  showToast('📚 Vorlage geladen!');
+}
+
+async function saveTemplate() {
+  var nameEl = document.getElementById('tr-template-name');
+  var status = document.getElementById('tr-template-status');
+  var name = nameEl ? nameEl.value.trim() : '';
+  if (!name) { if (status) { status.textContent = '⚠️ Bitte Namen eingeben'; } return; }
+  var cfg = getBotConfigFromForm();
+  try {
+    var r = await fetch(API + '/api/vk/admin/bot-templates', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ name: name, bot_config: cfg })
+    });
+    if (r.ok) {
+      if (nameEl) nameEl.value = '';
+      if (status) { status.textContent = '✅ Vorlage "' + name + '" gespeichert!'; }
+      showToast('💾 Vorlage gespeichert!');
+      await loadTemplatesList();
+    } else { throw new Error(); }
+  } catch(e) {
+    if (status) { status.textContent = '❌ Fehler beim Speichern'; }
+  }
+}
+
+async function deleteTemplate() {
+  var sel = document.getElementById('tr-template-sel');
+  var status = document.getElementById('tr-template-status');
+  if (!sel || !sel.value) return;
+  var tpl = _templates.find(function(t) { return t.id === sel.value; });
+  if (!tpl) return;
+  if (!confirm('Vorlage "' + tpl.name + '" löschen?')) return;
+  try {
+    var r = await fetch(API + '/api/vk/admin/bot-templates/' + sel.value, { method: 'DELETE' });
+    if (r.ok) {
+      if (status) { status.textContent = '🗑 Vorlage gelöscht'; }
+      showToast('🗑 Vorlage gelöscht');
+      await loadTemplatesList();
+    }
+  } catch(e) {}
+}
 
 
 function showToast(msg) {
