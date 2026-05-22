@@ -191,6 +191,32 @@ tr:hover td{background:#f9fafb;}
         </select>
       </div>
 
+        <!-- KI ASSISTENT -->
+        <div style="background:linear-gradient(135deg,#0f172a,#1e3a5f);border-radius:12px;padding:16px;margin-bottom:12px;border:1.5px solid #3b82f6;">
+          <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <div>
+              <div style="font-weight:800;font-size:.88rem;color:#fff;margin-bottom:2px;">🤖 KI-Assistent</div>
+              <div style="font-size:.72rem;color:#93c5fd;">Befüllt alle Felder automatisch aus der Produktanalyse</div>
+            </div>
+          </div>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <button id="ki-analyze-btn" onclick="kiAnalyzeLP()" style="flex:1;padding:11px;background:#3b82f6;border:none;color:#fff;border-radius:8px;font-weight:800;font-size:.85rem;cursor:pointer;font-family:inherit;">
+              ⚡ Aus Artikelanalyse befüllen
+            </button>
+          </div>
+          <div id="ki-preview" style="display:none;">
+            <div style="background:rgba(255,255,255,.08);border-radius:8px;padding:12px;margin-bottom:10px;">
+              <div style="font-size:.72rem;font-weight:700;color:#93c5fd;margin-bottom:8px;">VORSCHAU — bitte prüfen vor Übernahme:</div>
+              <div id="ki-preview-content" style="font-size:.78rem;color:#e2e8f0;line-height:1.7;"></div>
+            </div>
+            <div style="display:flex;gap:8px;">
+              <button onclick="kiApply()" style="flex:1;padding:10px;background:#22c55e;border:none;color:#fff;border-radius:8px;font-weight:800;font-size:.82rem;cursor:pointer;font-family:inherit;">✅ Übernehmen</button>
+              <button onclick="document.getElementById('ki-preview').style.display='none'" style="padding:10px 16px;background:rgba(255,255,255,.1);border:none;color:#fff;border-radius:8px;font-weight:700;font-size:.82rem;cursor:pointer;font-family:inherit;">✕</button>
+            </div>
+          </div>
+          <div id="ki-status" style="font-size:.75rem;color:#93c5fd;margin-top:4px;"></div>
+        </div>
+
         <!-- VORLAGEN BIBLIOTHEK -->
         <div style="background:linear-gradient(135deg,#1e3a5f,#2d6a9f);border-radius:10px;padding:14px 16px;margin-bottom:16px;color:#fff;">
           <div style="font-weight:800;font-size:.82rem;margin-bottom:10px;">📚 Vorlagen-Bibliothek</div>
@@ -1768,6 +1794,79 @@ async function deleteTemplate() {
       await loadTemplatesList();
     }
   } catch(e) {}
+}
+
+
+// ── KI ASSISTENT ──────────────────────────────────────────────
+var _kiResult = null;
+
+async function kiAnalyzeLP() {
+  var slug = _currentTrainingSlug;
+  if (!slug) {
+    // Try to get from dropdown
+    var sel = document.getElementById('tr-slug');
+    slug = sel ? sel.value : null;
+  }
+  if (!slug) {
+    document.getElementById('ki-status').textContent = '⚠️ Bitte zuerst eine Landingpage auswählen';
+    return;
+  }
+  var btn = document.getElementById('ki-analyze-btn');
+  var status = document.getElementById('ki-status');
+  btn.textContent = '⏳ KI analysiert...';
+  btn.disabled = true;
+  status.textContent = 'Claude liest Produktdaten...';
+  try {
+    var r = await fetch(API + '/api/vk/admin/bot-ai-analyze/' + slug, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' }
+    });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Fehler');
+    _kiResult = d;
+    showKiPreview(d);
+    status.textContent = '✅ Analyse fertig — bitte prüfen';
+  } catch(e) {
+    status.textContent = '❌ ' + e.message;
+  } finally {
+    btn.textContent = '⚡ Aus Artikelanalyse befüllen';
+    btn.disabled = false;
+  }
+}
+
+function showKiPreview(d) {
+  var html = '';
+  if (d.product_story) html += '<div style="margin-bottom:6px;"><span style="color:#93c5fd;font-weight:700;">📖 Geschichte:</span> ' + esc(d.product_story) + '</div>';
+  if (d.emotion) html += '<div style="margin-bottom:6px;"><span style="color:#93c5fd;font-weight:700;">🎯 Emotion:</span> ' + esc(d.emotion) + '</div>';
+  if (d.fomo) html += '<div style="margin-bottom:6px;"><span style="color:#93c5fd;font-weight:700;">⏰ FOMO:</span> ' + esc(d.fomo) + '</div>';
+  if (d.persona) html += '<div style="margin-bottom:6px;"><span style="color:#93c5fd;font-weight:700;">👤 Zielgruppe:</span> ' + esc(d.persona) + '</div>';
+  if (d.feature_benefits && d.feature_benefits.length) {
+    html += '<div style="margin-bottom:6px;"><span style="color:#93c5fd;font-weight:700;">🔄 Features→Nutzen:</span>';
+    d.feature_benefits.forEach(function(fb) {
+      html += '<div style="margin-left:12px;">• ' + esc(fb.feature) + ' → ' + esc(fb.benefit) + '</div>';
+    });
+    html += '</div>';
+  }
+  if (d.notes) html += '<div><span style="color:#93c5fd;font-weight:700;">📝 Hinweise:</span> ' + esc(d.notes) + '</div>';
+  document.getElementById('ki-preview-content').innerHTML = html || 'Keine Daten verfügbar';
+  document.getElementById('ki-preview').style.display = 'block';
+}
+
+function kiApply() {
+  if (!_kiResult) return;
+  var d = _kiResult;
+  if (d.product_story && document.getElementById('tr-story')) document.getElementById('tr-story').value = d.product_story;
+  if (d.emotion && document.getElementById('tr-emotion')) document.getElementById('tr-emotion').value = d.emotion;
+  if (d.fomo && document.getElementById('tr-fomo')) document.getElementById('tr-fomo').value = d.fomo;
+  if (d.persona && document.getElementById('tr-persona')) document.getElementById('tr-persona').value = d.persona;
+  if (d.notes && document.getElementById('tr-notes')) document.getElementById('tr-notes').value = d.notes;
+  if (d.feature_benefits && d.feature_benefits.length) {
+    _botFNs = d.feature_benefits;
+    renderFNs();
+  }
+  document.getElementById('ki-preview').style.display = 'none';
+  document.getElementById('ki-status').textContent = '✅ Felder befüllt — jetzt speichern!';
+  showToast('✅ KI-Daten übernommen!');
 }
 
 
