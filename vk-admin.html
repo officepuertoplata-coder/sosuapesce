@@ -1854,7 +1854,7 @@ function openRefineModal(fieldId, key, label) {
   var presetsEl = document.getElementById('rm-presets');
   var presets = _refinePresets[key] || ['Stärker','Kürzer','Emotionaler','Professioneller'];
   presetsEl.innerHTML = presets.map(function(p) {
-    return '<button onclick="selectRefinePreset(this)" style="padding:5px 12px;border:1.5px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;border-radius:20px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">' + p + '</button>';
+    return '<button onclick="selectRefinePreset(this)" style="padding:5px 12px;border:1.5px solid #86efac;background:#f0fdf4;color:#14532d;border-radius:20px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">' + p + '</button>';
   }).join('');
   var modal = document.getElementById('refine-modal');
   modal.style.display = 'flex';
@@ -1862,9 +1862,9 @@ function openRefineModal(fieldId, key, label) {
 
 function selectRefinePreset(btn) {
   btn.closest('div').querySelectorAll('button').forEach(function(b) {
-    b.style.background = '#eff6ff'; b.style.color = '#1d4ed8';
+    b.style.background = '#f0fdf4'; b.style.color = '#14532d';
   });
-  btn.style.background = '#3b82f6'; btn.style.color = '#fff';
+  btn.style.background = '#2d7a4f'; btn.style.color = '#fff';
   document.getElementById('rm-input').value = btn.textContent;
 }
 
@@ -2004,7 +2004,7 @@ document.addEventListener('click', function(e) {
 <!-- ═══ REFINE MODAL ═══ -->
 <div id="refine-modal" onclick="if(event.target===this)closeRefineModal()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:16px;">
   <div style="background:#fff;border-radius:16px;width:100%;max-width:500px;box-shadow:0 20px 60px rgba(0,0,0,.35);">
-    <div style="background:linear-gradient(135deg,#1d4ed8,#3b82f6);padding:16px 20px;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between;">
+    <div style="background:linear-gradient(135deg,#1b4332,#2d7a4f);padding:16px 20px;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between;">
       <div><div style="color:#fff;font-weight:800;font-size:.95rem;">✨ Mit KI verfeinern</div><div id="rm-label" style="color:rgba(255,255,255,.8);font-size:.72rem;margin-top:1px;"></div></div>
       <button onclick="closeRefineModal()" style="background:rgba(255,255,255,.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:.95rem;font-family:inherit;line-height:1;">✕</button>
     </div>
@@ -2016,7 +2016,7 @@ document.addEventListener('click', function(e) {
       <input id="rm-input" placeholder="Eigene Anweisung..." style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.83rem;font-family:inherit;margin-bottom:14px;box-sizing:border-box;color:#1a1a1a;">
       <div id="rm-result" style="display:none;background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:11px 14px;font-size:.83rem;color:#1a1a1a;margin-bottom:14px;line-height:1.7;font-weight:500;"></div>
       <div style="display:flex;gap:8px;">
-        <button onclick="runRefineModal()" id="rm-gen-btn" style="flex:1;padding:11px;background:#3b82f6;border:none;color:#fff;border-radius:8px;font-weight:800;font-size:.83rem;cursor:pointer;font-family:inherit;">🤖 Generieren</button>
+        <button onclick="runRefineModal()" id="rm-gen-btn" style="flex:1;padding:11px;background:#2d7a4f;border:none;color:#fff;border-radius:8px;font-weight:800;font-size:.83rem;cursor:pointer;font-family:inherit;">🤖 Generieren</button>
         <button onclick="applyRefineModal()" id="rm-apply-btn" style="flex:1;padding:11px;background:#22c55e;border:none;color:#fff;border-radius:8px;font-weight:800;font-size:.83rem;cursor:pointer;font-family:inherit;display:none;">✅ Übernehmen</button>
       </div>
     </div>
@@ -2026,7 +2026,7 @@ document.addEventListener('click', function(e) {
 <!-- ═══ KI LIST MODAL ═══ -->
 <div id="ki-list-modal" onclick="if(event.target===this)closeKiListModal()" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:9999;align-items:center;justify-content:center;padding:16px;">
   <div style="background:#fff;border-radius:16px;width:100%;max-width:540px;box-shadow:0 20px 60px rgba(0,0,0,.35);">
-    <div style="background:linear-gradient(135deg,#065f46,#059669);padding:16px 20px;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between;">
+    <div style="background:linear-gradient(135deg,#1b4332,#2d7a4f);padding:16px 20px;border-radius:16px 16px 0 0;display:flex;align-items:center;justify-content:space-between;">
       <div><div id="klm-title" style="color:#fff;font-weight:800;font-size:.95rem;"></div><div id="klm-sub" style="color:rgba(255,255,255,.8);font-size:.72rem;margin-top:1px;"></div></div>
       <button onclick="closeKiListModal()" style="background:rgba(255,255,255,.2);border:none;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer;font-size:.95rem;font-family:inherit;line-height:1;">✕</button>
     </div>
@@ -2034,7 +2034,7 @@ document.addEventListener('click', function(e) {
       <input id="klm-hint" placeholder="Optionaler Hinweis (z.B. Fokus auf Luxus, Zielgruppe 40+...)" style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.83rem;font-family:inherit;margin-bottom:14px;box-sizing:border-box;color:#1a1a1a;">
       <div id="klm-result" style="display:none;background:#f0fdf4;border:1.5px solid #86efac;border-radius:8px;padding:12px 14px;margin-bottom:14px;max-height:280px;overflow-y:auto;"></div>
       <div style="display:flex;gap:8px;">
-        <button onclick="runKiList()" id="klm-gen-btn" style="flex:1;padding:11px;background:#059669;border:none;color:#fff;border-radius:8px;font-weight:800;font-size:.83rem;cursor:pointer;font-family:inherit;">🤖 KI Liste generieren</button>
+        <button onclick="runKiList()" id="klm-gen-btn" style="flex:1;padding:11px;background:#2d7a4f;border:none;color:#fff;border-radius:8px;font-weight:800;font-size:.83rem;cursor:pointer;font-family:inherit;">🤖 KI Liste generieren</button>
         <button onclick="applyKiList()" id="klm-apply-btn" style="flex:1;padding:11px;background:#22c55e;border:none;color:#fff;border-radius:8px;font-weight:800;font-size:.83rem;cursor:pointer;font-family:inherit;display:none;">✅ Alle übernehmen</button>
       </div>
     </div>
