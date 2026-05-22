@@ -746,6 +746,15 @@ let currentFilter = 'all';
 
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
+function showToast(msg, duration) {
+  var t = document.getElementById('toast');
+  if (!t) return;
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(t._timer);
+  t._timer = setTimeout(function() { t.classList.remove('show'); }, duration || 2500);
+}
+
 (function() {
   let auth = null;
   try { auth = JSON.parse(localStorage.getItem(KEY)||'null'); } catch(e){}
