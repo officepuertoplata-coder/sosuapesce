@@ -191,6 +191,25 @@ tr:hover td{background:#f9fafb;}
         </select>
       </div>
 
+        <!-- VORLAGEN BIBLIOTHEK -->
+        <div style="background:linear-gradient(135deg,#1e3a5f,#2d6a9f);border-radius:10px;padding:14px 16px;margin-bottom:16px;color:#fff;">
+          <div style="font-weight:800;font-size:.82rem;margin-bottom:10px;">📚 Vorlagen-Bibliothek</div>
+          <div style="display:flex;gap:8px;margin-bottom:8px;">
+            <select id="tr-template-sel" style="flex:1;padding:8px 12px;border:none;border-radius:8px;font-size:.82rem;font-family:inherit;background:#fff;color:#1a1a1a;">
+              <option value="">-- Vorlage auswählen --</option>
+            </select>
+            <button onclick="loadTemplate()" style="padding:8px 14px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit;">Laden</button>
+            <button onclick="loadTemplatesList()" title="Vorlagen neu laden" style="padding:8px 10px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:8px;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit;">🔄</button>
+            <button onclick="deleteTemplate()" style="padding:8px 10px;background:rgba(239,68,68,.3);border:1px solid rgba(239,68,68,.4);color:#fff;border-radius:8px;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit;">🗑</button>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <input id="tr-template-name" placeholder="Name der neuen Vorlage..." style="flex:1;padding:8px 12px;border:none;border-radius:8px;font-size:.82rem;font-family:inherit;background:rgba(255,255,255,.15);color:#fff;">
+            <button onclick="saveTemplate()" style="padding:8px 14px;background:#25D366;border:none;color:#fff;border-radius:8px;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit;">💾 Als Vorlage speichern</button>
+          </div>
+          <div id="tr-template-status" style="font-size:.72rem;margin-top:6px;opacity:.8;"></div>
+        </div>
+
+
       <div id="tr-form" style="display:none;">
 
         <!-- BOT PERSONA -->
@@ -224,23 +243,6 @@ tr:hover td{background:#f9fafb;}
           </div>
         </div>
 
-        <!-- VORLAGEN BIBLIOTHEK -->
-        <div style="background:linear-gradient(135deg,#1e3a5f,#2d6a9f);border-radius:10px;padding:14px 16px;margin-bottom:16px;color:#fff;">
-          <div style="font-weight:800;font-size:.82rem;margin-bottom:10px;">📚 Vorlagen-Bibliothek</div>
-          <div style="display:flex;gap:8px;margin-bottom:8px;">
-            <select id="tr-template-sel" style="flex:1;padding:8px 12px;border:none;border-radius:8px;font-size:.82rem;font-family:inherit;background:#fff;color:#1a1a1a;">
-              <option value="">-- Vorlage auswählen --</option>
-            </select>
-            <button onclick="loadTemplate()" style="padding:8px 14px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.3);color:#fff;border-radius:8px;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit;">Laden</button>
-            <button onclick="loadTemplatesList()" title="Vorlagen neu laden" style="padding:8px 10px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.25);color:#fff;border-radius:8px;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit;">🔄</button>
-            <button onclick="deleteTemplate()" style="padding:8px 10px;background:rgba(239,68,68,.3);border:1px solid rgba(239,68,68,.4);color:#fff;border-radius:8px;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit;">🗑</button>
-          </div>
-          <div style="display:flex;gap:8px;">
-            <input id="tr-template-name" placeholder="Name der neuen Vorlage..." style="flex:1;padding:8px 12px;border:none;border-radius:8px;font-size:.82rem;font-family:inherit;background:rgba(255,255,255,.15);color:#fff;">
-            <button onclick="saveTemplate()" style="padding:8px 14px;background:#25D366;border:none;color:#fff;border-radius:8px;font-weight:700;font-size:.78rem;cursor:pointer;font-family:inherit;">💾 Als Vorlage speichern</button>
-          </div>
-          <div id="tr-template-status" style="font-size:.72rem;margin-top:6px;opacity:.8;"></div>
-        </div>
 
         <!-- STANDORT -->
         <div style="background:#f9fafb;border:1.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;">
@@ -1683,10 +1685,16 @@ function populateTemplatesList() {
 function loadTemplate() {
   var sel = document.getElementById('tr-template-sel');
   var status = document.getElementById('tr-template-status');
-  if (!sel || !sel.value) return;
+  if (!sel || !sel.value) {
+    if (status) status.textContent = '⚠️ Bitte Vorlage auswählen';
+    return;
+  }
   var tpl = _templates.find(function(t) { return t.id === sel.value; });
-  if (!tpl || !tpl.bot_config) return;
-  var cfg = tpl.bot_config;
+  if (!tpl) {
+    if (status) status.textContent = '❌ Vorlage nicht gefunden';
+    return;
+  }
+  var cfg = tpl.bot_config || {};
   // Populate all form fields
   if (document.getElementById('tr-botname')) document.getElementById('tr-botname').value = cfg.bot_name || '';
   if (document.getElementById('tr-context')) document.getElementById('tr-context').value = cfg.context || 'privat';
@@ -1710,8 +1718,12 @@ function loadTemplate() {
   _botQAs = cfg.qa_pairs || [];
   renderFNs();
   renderQAs();
-  if (status) { status.textContent = '✅ Vorlage "' + tpl.name + '" geladen'; }
-  showToast('📚 Vorlage geladen!');
+  if (status) {
+    var fields = Object.values(cfg).filter(function(v){return v && v !== '' && v !== null && !(Array.isArray(v)&&v.length===0);}).length;
+    status.textContent = '✅ "' + tpl.name + '" geladen (' + fields + ' Felder). Jetzt speichern!';
+    status.style.color = '#15803d';
+  }
+  showToast('📚 Vorlage geladen — jetzt speichern!');
 }
 
 async function saveTemplate() {
