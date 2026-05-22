@@ -50,6 +50,69 @@ tr:hover td{background:#f9fafb;}
 #toast{position:fixed;bottom:24px;right:24px;background:var(--wa);color:#fff;padding:10px 16px;border-radius:10px;font-size:.85rem;font-weight:700;transform:translateY(80px);opacity:0;transition:all .3s;z-index:999;}
 #toast.show{transform:translateY(0);opacity:1;}
 @media(max-width:700px){.stats{grid-template-columns:1fr 1fr;}}
+
+/* ═══ RESPONSIVE MOBILE ═══════════════════════════════════════ */
+@media (max-width: 640px) {
+
+  /* NAV */
+  nav, header { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  nav::-webkit-scrollbar { display: none; }
+  .nav-brand { font-size: .82rem !important; white-space: nowrap; }
+  .tbtn { padding: 8px 10px !important; font-size: .75rem !important; white-space: nowrap; flex-shrink: 0; }
+  nav > div { flex-wrap: nowrap !important; overflow-x: auto; }
+
+  /* MAIN CONTENT */
+  .main-wrap { padding: 10px 10px; }
+
+  /* STATS GRID */
+  .stats-grid { grid-template-columns: 1fr 1fr !important; gap: 8px !important; }
+  .stat-card { padding: 12px !important; }
+
+  /* SANDBOX TABS */
+  .sandbox-tabs { overflow-x: auto; white-space: nowrap; -webkit-overflow-scrolling: touch; flex-wrap: nowrap !important; gap: 6px; padding-bottom: 4px; }
+  .sandbox-tabs::-webkit-scrollbar { display: none; }
+  .sandbox-tabs button { flex-shrink: 0; padding: 8px 12px; font-size: .75rem; }
+
+  /* BOT TRAINING GRIDS → STACK */
+  .tr-grid-2 { grid-template-columns: 1fr !important; }
+
+  /* TABLES → SCROLLABLE */
+  .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  table { min-width: 600px; }
+
+  /* MODALS → FULLSCREEN */
+  #refine-modal > div,
+  #ki-list-modal > div {
+    max-width: 100% !important;
+    max-height: 90vh;
+    overflow-y: auto;
+    margin: 0;
+    border-radius: 16px 16px 0 0 !important;
+  }
+  #refine-modal,
+  #ki-list-modal {
+    align-items: flex-end !important;
+    padding: 0 !important;
+  }
+
+  /* BUTTONS → TOUCH FRIENDLY */
+  .btn-primary { padding: 13px !important; font-size: .88rem !important; }
+  button { min-height: 36px; }
+
+  /* FEATURE→NUTZEN GRID */
+  [style*="grid-template-columns:140px"] { grid-template-columns: 1fr 28px !important; }
+  [style*="grid-template-columns:130px"] { grid-template-columns: 1fr 28px !important; }
+
+  /* VERHANDLUNG GRID */
+  [style*="grid-template-columns:1fr 1fr"] { grid-template-columns: 1fr !important; }
+
+  /* KI ASSISTENT BUTTONS */
+  [id="ki-analyze-btn"] { font-size: .8rem !important; }
+
+  /* SAVE BUTTONS */
+  [onclick="saveBotConfig()"] { font-size: .82rem !important; }
+  [onclick^="testBot"] { padding: 13px 14px !important; font-size: .82rem !important; }
+}
 </style>
 </head>
 <body>
@@ -99,7 +162,7 @@ tr:hover td{background:#f9fafb;}
           <th>Preis</th><th>Status</th><th>Löschen</th><th>Aktionen</th>
         </tr></thead>
         <tbody id="sessionsTable"><tr><td colspan="7" class="msg">Lade...</td></tr></tbody>
-      </table>
+      </table></div>
     </div>
   </div>
 
@@ -117,7 +180,7 @@ tr:hover td{background:#f9fafb;}
 
 <div id="section-botsandbox" style="display:none;">
   <!-- Sub-Tab Navigation -->
-  <div style="display:flex;gap:6px;margin-bottom:16px;">
+  <div class="sandbox-tabs" style="display:flex;gap:6px;margin-bottom:16px;">
     <button id="stab-bot" onclick="switchSandboxTab('bot')"
       style="padding:8px 18px;border-radius:8px;border:2px solid var(--wa);background:var(--wa);color:#fff;font-weight:800;font-size:.82rem;cursor:pointer;font-family:inherit;">
       🤖 Bot Test
@@ -240,7 +303,7 @@ tr:hover td{background:#f9fafb;}
 
         <!-- ── BOT PERSONA ── -->
         <div style="background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;"><div style="font-weight:800;font-size:.85rem;margin-bottom:12px;color:#1a1a1a;">🤖 Bot Persona</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+        <div class="tr-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
           <div>
             <label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Bot Name</label><input id="tr-botname" type="text" placeholder="z.B. Max, Sarah..." style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;">
           </div>
@@ -277,7 +340,7 @@ tr:hover td{background:#f9fafb;}
 
         <!-- ── VERHANDLUNG ── -->
         <div style="background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;"><div style="font-weight:800;font-size:.85rem;margin-bottom:12px;color:#1a1a1a;">💰 Verhandlung</div>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <div class="tr-grid-2" style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
           <div><label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Absolute Untergrenze (privat)</label><input id="tr-minprice" type="number" placeholder="z.B. 2500" style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;"><div style="font-size:.68rem;color:#9ca3af;margin-top:3px;">Der Bot kennt diesen Wert — der Käufer nie</div></div>
           <div>
             <label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Verhandlungston</label>
@@ -893,7 +956,7 @@ async function loadVerkaeufe() {
     ].join('');
     if (!data.length) { document.getElementById('verkaeufe-list').innerHTML = '<div style="text-align:center;padding:40px;color:var(--mu);">Noch keine Verkäufe</div>'; return; }
     const now = new Date();
-    let html = '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="border-bottom:2px solid var(--border);text-align:left;"><th style="padding:8px 10px;color:var(--mu);font-size:.7rem;">VERKÄUFER</th><th style="padding:8px 10px;color:var(--mu);font-size:.7rem;">PRODUKT</th><th style="padding:8px 10px;color:var(--mu);font-size:.7rem;">VK-WERT</th><th style="padding:8px 10px;color:var(--mu);font-size:.7rem;">PROVISION</th><th style="padding:8px 10px;color:var(--mu);font-size:.7rem;">AUSZAHLUNG</th><th style="padding:8px 10px;color:var(--mu);font-size:.7rem;">STATUS</th><th style="padding:8px 10px;color:var(--mu);font-size:.7rem;">FÄLLIGKEIT</th><th style="padding:8px 10px;color:var(--mu);font-size:.7rem;">AKTION</th></tr></thead><tbody>';
+    let html = '<div style="overflow-x:auto;"><div class="table-wrap"><table style="width:100%;border-collapse:collapse;font-size:.82rem;"><thead><tr style="border-bottom:2px solid var(--border);text-align:left;"><th style="padding:8px 10px;color:var(--mu);font-size:.7rem;">VERKÄUFER</th><th style="padding:8px 10px;color:var(--mu);font-size:.7rem;">PRODUKT</th><th style="padding:8px 10px;color:var(--mu);font-size:.7rem;">VK-WERT</th><th style="padding:8px 10px;color:var(--mu);font-size:.7rem;">PROVISION</th><th style="padding:8px 10px;color:var(--mu);font-size:.7rem;">AUSZAHLUNG</th><th style="padding:8px 10px;color:var(--mu);font-size:.7rem;">STATUS</th><th style="padding:8px 10px;color:var(--mu);font-size:.7rem;">FÄLLIGKEIT</th><th style="padding:8px 10px;color:var(--mu);font-size:.7rem;">AKTION</th></tr></thead><tbody>';
     data.forEach(function(v) {
       const saleAmt = parseFloat(v.sale_amount||0), commAmt = parseFloat(v.commission_amount||0), payoutAmt = saleAmt - commAmt;
       const dueAt = v.payout_due_at ? new Date(v.payout_due_at) : null;
