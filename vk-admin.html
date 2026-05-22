@@ -349,7 +349,7 @@ tr:hover td{background:#f9fafb;}
               <div style="font-size:.72rem;color:var(--mu);">Bot nennt NIEMALS Features — nur den Nutzen für den Käufer.</div>
             </div>
             <div style="display:flex;gap:6px;">
-              <button onclick="openKiListModal('fn')" style="padding:5px 12px;background:#059669;color:#fff;border:none;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">🤖 KI generiert</button>
+              <button onclick="openKiListModal('fn')" style="padding:5px 12px;background:#dcfce7;color:#14532d;border:1.5px solid #16a34a;border-radius:20px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">🤖 KI generiert</button>
               <button onclick="addFN()" style="padding:5px 12px;background:var(--wa);color:#fff;border:none;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">+ Hinzufügen</button>
             </div>
           </div>
@@ -375,7 +375,7 @@ tr:hover td{background:#f9fafb;}
           <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
             <div style="font-weight:800;font-size:.82rem;">💬 Eigene Fragen &amp; Antworten</div>
             <div style="display:flex;gap:6px;">
-              <button onclick="openKiListModal('qa')" style="padding:5px 12px;background:#059669;color:#fff;border:none;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">🤖 KI generiert</button>
+              <button onclick="openKiListModal('qa')" style="padding:5px 12px;background:#dcfce7;color:#14532d;border:1.5px solid #16a34a;border-radius:20px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">🤖 KI generiert</button>
               <button onclick="addQA()" style="padding:5px 12px;background:var(--wa);color:#fff;border:none;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">+ Hinzufügen</button>
             </div>
           </div>
@@ -1890,14 +1890,14 @@ function openRefineModal(fieldId, key, label) {
   _refineResult = null;
   var el = document.getElementById(fieldId);
   var currentVal = el ? (el.value || el.textContent || '') : '';
-  document.getElementById('refine-modal-label').textContent = label;
-  document.getElementById('refine-modal-current').textContent = currentVal || '(leer)';
-  document.getElementById('refine-modal-input').value = '';
-  var resultEl = document.getElementById('refine-modal-result');
+  document.getElementById('rm-label').textContent = label;
+  document.getElementById('rm-current').textContent = currentVal || '(leer)';
+  document.getElementById('rm-input').value = '';
+  var resultEl = document.getElementById('rm-result');
   resultEl.style.display = 'none';
-  document.getElementById('refine-modal-apply-btn').style.display = 'none';
+  document.getElementById('rm-apply-btn').style.display = 'none';
   // Build presets
-  var presetsEl = document.getElementById('refine-modal-presets');
+  var presetsEl = document.getElementById('rm-presets');
   var presets = _refinePresets[key] || ['Stärker','Kürzer','Emotionaler','Professioneller'];
   presetsEl.innerHTML = presets.map(function(p) {
     return '<button onclick="selectRefinePreset(this)" style="padding:5px 12px;border:1.5px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;border-radius:20px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">' + p + '</button>';
@@ -1911,7 +1911,7 @@ function selectRefinePreset(btn) {
     b.style.background = '#eff6ff'; b.style.color = '#1d4ed8';
   });
   btn.style.background = '#3b82f6'; btn.style.color = '#fff';
-  document.getElementById('refine-modal-input').value = btn.textContent;
+  document.getElementById('rm-input').value = btn.textContent;
 }
 
 function closeRefineModal() {
@@ -1919,10 +1919,10 @@ function closeRefineModal() {
 }
 
 async function runRefineModal() {
-  var instruction = document.getElementById('refine-modal-input').value.trim() || 'Verbessere und verstärke diesen Text';
-  var currentVal = document.getElementById('refine-modal-current').textContent;
-  var genBtn = document.getElementById('refine-modal-gen-btn');
-  var resultEl = document.getElementById('refine-modal-result');
+  var instruction = document.getElementById('rm-input').value.trim() || 'Verbessere und verstärke diesen Text';
+  var currentVal = document.getElementById('rm-current').textContent;
+  var genBtn = document.getElementById('rm-gen-btn');
+  var resultEl = document.getElementById('rm-result');
   genBtn.textContent = '⏳ Generiert...'; genBtn.disabled = true;
   resultEl.style.display = 'none';
   try {
@@ -1936,7 +1936,7 @@ async function runRefineModal() {
     _refineResult = d.result;
     resultEl.textContent = d.result;
     resultEl.style.display = 'block';
-    document.getElementById('refine-modal-apply-btn').style.display = 'block';
+    document.getElementById('rm-apply-btn').style.display = 'block';
   } catch(e) {
     resultEl.textContent = '❌ ' + e.message;
     resultEl.style.display = 'block';
