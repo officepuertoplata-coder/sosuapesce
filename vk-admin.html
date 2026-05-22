@@ -2041,6 +2041,40 @@ async function runKiList() {
   }
 }
 
+var _botValues = [];
+var _botFOMOs  = [];
+
+function addValue() { _botValues.unshift({label:'',meaning:''}); renderValues(); }
+function removeValue(i) { _botValues.splice(i,1); renderValues(); }
+function addFOMO() { _botFOMOs.unshift({situation:'',argument:''}); renderFOMOs(); }
+function removeFOMO(i) { _botFOMOs.splice(i,1); renderFOMOs(); }
+
+function renderValues() {
+  var el = document.getElementById('tr-values-list');
+  if (!el) return;
+  if (!_botValues.length) { el.innerHTML='<div style="font-size:.8rem;color:#9ca3af;text-align:center;padding:10px;">Noch keine Werte</div>'; return; }
+  el.innerHTML = _botValues.map(function(v,i){
+    return '<div style="display:grid;grid-template-columns:140px 1fr 28px;gap:6px;margin-bottom:6px;align-items:center;">'
+      +'<input value="'+esc(v.label)+'" placeholder="z.B. Exklusivität" oninput="_botValues['+i+'].label=this.value" style="padding:6px 10px;border:1.5px solid #e5e7eb;border-radius:6px;font-size:.78rem;font-family:inherit;background:#fff;color:#1a1a1a;">'
+      +'<input value="'+esc(v.meaning)+'" placeholder="Bedeutung für dieses Produkt" oninput="_botValues['+i+'].meaning=this.value" style="padding:6px 10px;border:1.5px solid #86efac;border-radius:6px;font-size:.78rem;font-family:inherit;background:#f0fdf4;color:#1a1a1a;">'
+      +'<button onclick="removeValue('+i+')" style="padding:4px 6px;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;border-radius:6px;font-size:.75rem;cursor:pointer;">✕</button>'
+      +'</div>';
+  }).join('');
+}
+
+function renderFOMOs() {
+  var el = document.getElementById('tr-fomo-list');
+  if (!el) return;
+  if (!_botFOMOs.length) { el.innerHTML='<div style="font-size:.8rem;color:#9ca3af;text-align:center;padding:10px;">Noch keine FOMO Argumente</div>'; return; }
+  el.innerHTML = _botFOMOs.map(function(f,i){
+    return '<div style="display:grid;grid-template-columns:130px 1fr 28px;gap:6px;margin-bottom:6px;align-items:center;">'
+      +'<input value="'+esc(f.situation)+'" placeholder="z.B. Käufer zögert" oninput="_botFOMOs['+i+'].situation=this.value" style="padding:6px 10px;border:1.5px solid #e5e7eb;border-radius:6px;font-size:.78rem;font-family:inherit;background:#fff;color:#1a1a1a;">'
+      +'<input value="'+esc(f.argument)+'" placeholder="z.B. Noch 2 andere Interessenten" oninput="_botFOMOs['+i+'].argument=this.value" style="padding:6px 10px;border:1.5px solid #86efac;border-radius:6px;font-size:.78rem;font-family:inherit;background:#f0fdf4;color:#1a1a1a;">'
+      +'<button onclick="removeFOMO('+i+')" style="padding:4px 6px;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;border-radius:6px;font-size:.75rem;cursor:pointer;">✕</button>'
+      +'</div>';
+  }).join('');
+}
+
 function applyKiList() {
   if (!_kiListData) return;
   if (_kiListType === 'fn') {
