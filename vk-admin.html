@@ -238,168 +238,122 @@ tr:hover td{background:#f9fafb;}
 
       <div id="tr-form" style="display:none;">
 
-        <!-- BOT PERSONA -->
-        <div style="background:#f9fafb;border:1.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;">
-          <div style="font-weight:800;font-size:.82rem;margin-bottom:12px;">🤖 Bot Persona</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
-            <div>
-              <label style="font-size:.72rem;font-weight:700;color:var(--mu);display:block;margin-bottom:4px;">BOT NAME</label>
-              <input id="tr-botname" type="text" placeholder="z.B. Max, Sarah, Thomas..." style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;">
-              <div style="font-size:.68rem;color:var(--mu);margin-top:3px;">Wie sich der Bot intern "fühlt"</div>
-            </div>
-            <div>
-              <label style="font-size:.72rem;font-weight:700;color:var(--mu);display:block;margin-bottom:4px;">VERKAUFSKONTEXT</label>
-              <select id="tr-context" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;">
-                <option value="privat">👤 Privat – verkauft eigenes Stück</option>
-                <option value="haendler">🏪 Händler – professioneller Verkauf</option>
-                <option value="geschaeft">💼 Geschäftlich – Firmenverkauf</option>
-                <option value="nachlass">🏠 Nachlass / Auflösung</option>
-              </select>
-            </div>
+        <!-- ── BOT PERSONA ── -->
+        <div style="background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;"><div style="font-weight:800;font-size:.85rem;margin-bottom:12px;color:#1a1a1a;">🤖 Bot Persona</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px;">
+          <div>
+            <label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Bot Name</label><input id="tr-botname" type="text" placeholder="z.B. Max, Sarah..." style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;">
           </div>
           <div>
-            <label style="font-size:.72rem;font-weight:700;color:var(--mu);display:block;margin-bottom:4px;">SPRACHEN (Käufer-Sprache erkennen &amp; antworten)</label>
-            <div style="display:flex;gap:8px;flex-wrap:wrap;">
-              <label style="display:flex;align-items:center;gap:5px;font-size:.82rem;cursor:pointer;"><input type="checkbox" id="tr-lang-de" checked style="accent-color:var(--wa);"> 🇩🇪 Deutsch</label>
-              <label style="display:flex;align-items:center;gap:5px;font-size:.82rem;cursor:pointer;"><input type="checkbox" id="tr-lang-en" checked style="accent-color:var(--wa);"> 🇬🇧 English</label>
-              <label style="display:flex;align-items:center;gap:5px;font-size:.82rem;cursor:pointer;"><input type="checkbox" id="tr-lang-es" checked style="accent-color:var(--wa);"> 🇪🇸 Español</label>
-              <label style="display:flex;align-items:center;gap:5px;font-size:.82rem;cursor:pointer;"><input type="checkbox" id="tr-lang-fr" style="accent-color:var(--wa);"> 🇫🇷 Français</label>
-              <label style="display:flex;align-items:center;gap:5px;font-size:.82rem;cursor:pointer;"><input type="checkbox" id="tr-lang-it" style="accent-color:var(--wa);"> 🇮🇹 Italiano</label>
-            </div>
+            <label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Verkaufskontext</label>
+            <select id="tr-context" style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;">
+              <option value="privat">👤 Privat – eigenes Stück</option>
+              <option value="haendler">🏪 Händler</option>
+              <option value="geschaeft">💼 Geschäftlich</option>
+              <option value="nachlass">🏠 Nachlass</option>
+            </select>
           </div>
         </div>
+        <label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Sprachen (Käufer-Sprache erkennen &amp; antworten)</label>
+        <div style="display:flex;gap:12px;flex-wrap:wrap;">
+          <label style="display:flex;align-items:center;gap:5px;font-size:.83rem;cursor:pointer;"><input type="checkbox" id="tr-lang-de" checked style="accent-color:#16a34a;"> 🇩🇪 Deutsch</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:.83rem;cursor:pointer;"><input type="checkbox" id="tr-lang-en" checked style="accent-color:#16a34a;"> 🇬🇧 English</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:.83rem;cursor:pointer;"><input type="checkbox" id="tr-lang-es" checked style="accent-color:#16a34a;"> 🇪🇸 Español</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:.83rem;cursor:pointer;"><input type="checkbox" id="tr-lang-fr" style="accent-color:#16a34a;"> 🇫🇷 Français</label>
+          <label style="display:flex;align-items:center;gap:5px;font-size:.83rem;cursor:pointer;"><input type="checkbox" id="tr-lang-it" style="accent-color:#16a34a;"> 🇮🇹 Italiano</label>
+        </div></div>
 
+        <!-- ── STANDORT ── -->
+        <div style="background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;"><div style="font-weight:800;font-size:.85rem;margin-bottom:12px;color:#1a1a1a;">📍 Standort &amp; Zugang</div>
+        <div style="margin-bottom:10px;"><label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Adresse &amp; Anfahrt</label><textarea id="tr-location" rows="2" placeholder="z.B. Wien 3, Erdbergstraße 12. U3 Erdberg 5 Min zu Fuß." style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;resize:none;"></textarea></div>
+        <label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Parken</label><input id="tr-parking" type="text" placeholder="z.B. Kostenlos direkt vor dem Haus" style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;"></div>
 
-        <!-- STANDORT -->
-        <div style="background:#f9fafb;border:1.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;">
-          <div style="font-weight:800;font-size:.82rem;margin-bottom:12px;">📍 Standort &amp; Zugang</div>
-          <div style="margin-bottom:10px;">
-            <label style="font-size:.72rem;font-weight:700;color:var(--mu);display:block;margin-bottom:4px;">Adresse &amp; Anfahrt</label>
-            <textarea id="tr-location" rows="2" placeholder="z.B. Wien 3, Erdbergstraße 12. U3 Erdberg 5 Min zu Fuß." style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;resize:none;"></textarea>
-          </div>
+        <!-- ── VERFÜGBARKEIT ── -->
+        <div style="background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;"><div style="font-weight:800;font-size:.85rem;margin-bottom:12px;color:#1a1a1a;">🕐 Verfügbarkeit</div><label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Wann bist du erreichbar?</label><input id="tr-availability" type="text" placeholder="z.B. Wochentags ab 18h, Samstag ganztags" style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;"></div>
+
+        <!-- ── PRODUKTINFO ── -->
+        <div style="background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;"><div style="font-weight:800;font-size:.85rem;margin-bottom:12px;color:#1a1a1a;">📖 Produktinfo</div>
+        <div style="margin-bottom:10px;"><label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Geschichte &amp; Zustand</label><textarea id="tr-story" rows="3" placeholder="z.B. Gekauft 2019, nur selten genutzt, Originalrechnung und Box vorhanden, keine Kratzer." style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;resize:none;"></textarea><button class="refine-pill" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 14px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;" onclick="openRefineModal('tr-story','product_story','Geschichte & Zustand')">✨ Mit KI verfeinern</button></div>
+        <label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Transport &amp; Logistik</label><input id="tr-logistics" type="text" placeholder="z.B. Passt in jeden Kofferraum, 2 Personen empfohlen" style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;"></div>
+
+        <!-- ── VERHANDLUNG ── -->
+        <div style="background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;"><div style="font-weight:800;font-size:.85rem;margin-bottom:12px;color:#1a1a1a;">💰 Verhandlung</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+          <div><label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Absolute Untergrenze (privat)</label><input id="tr-minprice" type="number" placeholder="z.B. 2500" style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;"><div style="font-size:.68rem;color:#9ca3af;margin-top:3px;">Der Bot kennt diesen Wert — der Käufer nie</div></div>
           <div>
-            <label style="font-size:.72rem;font-weight:700;color:var(--mu);display:block;margin-bottom:4px;">Parken</label>
-            <input id="tr-parking" type="text" placeholder="z.B. Kostenlos direkt vor dem Haus" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;">
+            <label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Verhandlungston</label>
+            <select id="tr-tone" style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;">
+              <option value="freundlich">😊 Freundlich – gibt etwas nach</option>
+              <option value="professionell" selected>💼 Professionell – moderat</option>
+              <option value="hart">🔥 Hart – kaum Nachlass</option>
+            </select>
           </div>
-        </div>
+        </div></div>
 
-        <!-- VERFÜGBARKEIT -->
-        <div style="background:#f9fafb;border:1.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;">
-          <div style="font-weight:800;font-size:.82rem;margin-bottom:12px;">🕐 Verfügbarkeit</div>
-          <input id="tr-availability" type="text" placeholder="z.B. Wochentags ab 18h, Samstag ganztags" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;">
-        </div>
+        <!-- ── EMOTIONALER PITCH ── -->
+        <div style="background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;"><div style="font-weight:800;font-size:.85rem;margin-bottom:12px;color:#1a1a1a;">🎯 Emotionaler Verkaufspitch</div>
+        <div style="font-size:.75rem;color:#6b7280;margin-bottom:12px;">Der Bot setzt das taktisch ein wenn der Käufer zögert — nie als Script, immer natürlich.</div>
+        <div style="margin-bottom:10px;"><label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Wofür steht dieses Produkt?</label><textarea id="tr-emotion" rows="3" placeholder="z.B. Ein Breitling ist nicht einfach eine Uhr — das ist das Ding das du anschaust bevor du ins Meeting gehst." style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;resize:none;"></textarea><button class="refine-pill" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 14px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;" onclick="openRefineModal('tr-emotion','emotion','Emotionaler Pitch')">✨ Mit KI verfeinern</button></div>
+        <div style="margin-bottom:10px;"><label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">FOMO — Warum jetzt kaufen?</label><input id="tr-fomo" type="text" placeholder="z.B. Dieses Modell wird nicht mehr produziert. Wer wartet, wartet zu lang." style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;"><button class="refine-pill" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 14px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;" onclick="openRefineModal('tr-fomo','fomo','FOMO')">✨ Mit KI verfeinern</button></div>
+        <label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Zielgruppe — Wer kauft das?</label><input id="tr-persona" type="text" placeholder="z.B. Erfolgreiche Männer 35-55, die wissen was sie wollen." style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;"><button class="refine-pill" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 14px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;" onclick="openRefineModal('tr-persona','persona','Zielgruppe')">✨ Mit KI verfeinern</button></div>
 
-        <!-- PRODUKT -->
-        <div style="background:#f9fafb;border:1.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;">
-          <div style="font-weight:800;font-size:.82rem;margin-bottom:12px;">📖 Produktinfo</div>
-          <div style="margin-bottom:10px;">
-            <label style="font-size:.72rem;font-weight:700;color:var(--mu);display:block;margin-bottom:4px;">Geschichte &amp; Zustand</label>
-            <textarea id="tr-story" rows="3" placeholder="z.B. Gekauft 2019, nur selten genutzt, Originalrechnung und Box vorhanden, keine Kratzer." style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;resize:none;"></textarea>
-<button class="refine-pill" onclick="openRefineModal('tr-story','product_story','Geschichte & Zustand')">✨ Mit KI verfeinern</button>
-          </div>
-          <div>
-            <label style="font-size:.72rem;font-weight:700;color:var(--mu);display:block;margin-bottom:4px;">Transport &amp; Logistik</label>
-            <input id="tr-logistics" type="text" placeholder="z.B. Passt in jeden Kofferraum, 2 Personen empfohlen" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;">
-          </div>
-        </div>
+        <!-- ── HINWEISE ── -->
+        <div style="background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;"><div style="font-weight:800;font-size:.85rem;margin-bottom:12px;color:#1a1a1a;">📝 Sonstige Hinweise</div><label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Wichtige Infos für den Bot</label><textarea id="tr-notes" rows="2" placeholder="z.B. Bitte vor Besuch per WhatsApp ankündigen. Keine Barzahlung unter €500." style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;resize:none;"></textarea><button class="refine-pill" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 14px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;" onclick="openRefineModal('tr-notes','notes','Hinweise')">✨ Mit KI verfeinern</button></div>
 
-        <!-- VERHANDLUNG -->
-        <div style="background:#f9fafb;border:1.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;">
-          <div style="font-weight:800;font-size:.82rem;margin-bottom:12px;">💰 Verhandlung</div>
-          <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;">
+        <!-- ── FEATURE → NUTZEN ── -->
+        <div style="background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
             <div>
-              <label style="font-size:.72rem;font-weight:700;color:var(--mu);display:block;margin-bottom:4px;">Absolute Untergrenze (privat)</label>
-              <input id="tr-minprice" type="number" placeholder="z.B. 2500" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;">
-              <div style="font-size:.68rem;color:var(--mu);margin-top:3px;">Der Bot kennt diesen Wert — der Käufer nie</div>
-            </div>
-            <div>
-              <label style="font-size:.72rem;font-weight:700;color:var(--mu);display:block;margin-bottom:4px;">Verhandlungston</label>
-              <select id="tr-tone" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;">
-                <option value="freundlich">😊 Freundlich – gibt etwas nach</option>
-                <option value="professionell" selected>💼 Professionell – moderat</option>
-                <option value="hart">🔥 Hart – kaum Nachlass</option>
-              </select>
-            </div>
-          </div>
-        </div>
-
-        <!-- HINWEISE -->
-        <div style="background:#f9fafb;border:1.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;">
-          <div style="font-weight:800;font-size:.82rem;margin-bottom:12px;">📝 Sonstige Hinweise</div>
-          <textarea id="tr-emotion" rows="3" placeholder="z.B. Ein Breitling ist nicht einfach eine Uhr — das ist das Ding das du anschaust bevor du ins Meeting gehst und weißt: ich bin bereit. Jeder der ihn kennt weiß was er bedeutet." style="width:100%;padding:9px 12px;border:none;border-radius:8px;font-size:.85rem;font-family:inherit;resize:none;background:rgba(255,255,255,.12);color:#fff;::placeholder-color:rgba(255,255,255,.5);"></textarea>
-<button class="refine-pill" onclick="openRefineModal('tr-emotion','emotion','Emotionaler Pitch')">✨ Mit KI verfeinern</button>
-          </div>
-          <div style="margin-bottom:10px;">
-            <label style="font-size:.72rem;font-weight:700;opacity:.8;display:block;margin-bottom:4px;">FOMO — Warum jetzt kaufen?</label>
-            <input id="tr-fomo" type="text" placeholder="z.B. Dieses Modell wird nicht mehr produziert. Wer wartet, wartet zu lang." style="width:100%;padding:9px 12px;border:none;border-radius:8px;font-size:.85rem;font-family:inherit;background:rgba(255,255,255,.12);color:#fff;">
-<button class="refine-pill" onclick="openRefineModal('tr-fomo','fomo','FOMO')">✨ Mit KI verfeinern</button>
-          </div>
-          <div>
-            <label style="font-size:.72rem;font-weight:700;opacity:.8;display:block;margin-bottom:4px;">Zielgruppe — Wer kauft das typischerweise?</label>
-            <input id="tr-persona" type="text" placeholder="z.B. Erfolgreiche Männer 35-55, die wissen was sie wollen und nicht lange feilschen." style="width:100%;padding:9px 12px;border:none;border-radius:8px;font-size:.85rem;font-family:inherit;background:rgba(255,255,255,.12);color:#fff;">
-<button class="refine-pill" onclick="openRefineModal('tr-persona','persona','Zielgruppe')">✨ Mit KI verfeinern</button>
-          </div>
-        </div>
-
-        <!-- FEATURE → NUTZEN -->
-        <div style="background:#f9fafb;border:1.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-            <div>
-              <div style="font-weight:800;font-size:.82rem;margin-bottom:2px;">🔄 Feature → Nutzen Übersetzung</div>
-              <div style="font-size:.72rem;color:var(--mu);">Bot nennt NIEMALS Features — nur den Nutzen für den Käufer.</div>
+              <div style="font-weight:800;font-size:.85rem;margin-bottom:12px;color:#1a1a1a;margin-bottom:2px;">🔄 Feature → Nutzen</div>
+              <div style="font-size:.72rem;color:#6b7280;">Bot nennt NIEMALS Features — nur den Nutzen für den Käufer.</div>
             </div>
             <div style="display:flex;gap:6px;">
-              <button onclick="openKiListModal('fn')" style="padding:5px 12px;background:#dcfce7;color:#14532d;border:1.5px solid #16a34a;border-radius:20px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">🤖 KI generiert</button>
-              <button onclick="addFN()" style="padding:5px 12px;background:var(--wa);color:#fff;border:none;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">+ Hinzufügen</button>
+              <button onclick="openKiListModal('fn')" style="padding:5px 14px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;">🤖 KI generiert</button>
+              <button onclick="addFN()" style="padding:5px 14px;background:#2d7a4f;border:none;color:#fff;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;">+ Hinzufügen</button>
             </div>
           </div>
           <div style="display:grid;grid-template-columns:1fr 16px 1fr 32px;gap:6px;margin-bottom:8px;padding:0 2px;">
-            <div style="font-size:.68rem;font-weight:700;color:var(--mu);">EIGENSCHAFT / FEATURE</div>
+            <div style="font-size:.68rem;font-weight:700;color:#6b7280;text-transform:uppercase;">Eigenschaft</div>
             <div></div>
-            <div style="font-size:.68rem;font-weight:700;color:#15803d;">NUTZEN FÜR DEN KÄUFER</div>
+            <div style="font-size:.68rem;font-weight:700;color:#16a34a;text-transform:uppercase;">Nutzen für Käufer</div>
             <div></div>
           </div>
-          <div id="tr-fn-list">
-            <div style="font-size:.78rem;color:var(--mu);text-align:center;padding:10px;">Noch keine Einträge</div>
-          </div>
+          <div id="tr-fn-list"><div style="font-size:.8rem;color:#9ca3af;text-align:center;padding:12px;">Noch keine Einträge</div></div>
           <div style="margin-top:10px;background:#eff6ff;border-radius:8px;padding:10px 12px;font-size:.72rem;color:#1d4ed8;">
             <strong>Beispiele:</strong><br>
             Automatikwerk → Läuft von selbst, musst nie aufziehen<br>
-            Swiss Made → Gleiche Qualität wie Rolex, ein Drittel des Preises<br>
-            Chronograph → Kannst damit auf die Sekunde genau messen
+            Swiss Made → Gleiche Qualität wie Rolex, günstiger
           </div>
         </div>
 
-        <!-- CUSTOM Q&A -->
-        <div style="background:#f9fafb;border:1.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:16px;">
-          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;">
-            <div style="font-weight:800;font-size:.82rem;">💬 Eigene Fragen &amp; Antworten</div>
+        <!-- ── Q&A ── -->
+        <div style="background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;">
+            <div>
+              <div style="font-weight:800;font-size:.85rem;margin-bottom:12px;color:#1a1a1a;margin-bottom:2px;">💬 Eigene Fragen &amp; Antworten</div>
+              <div style="font-size:.72rem;color:#6b7280;">Definiere wie der Bot auf spezifische Fragen antwortet.</div>
+            </div>
             <div style="display:flex;gap:6px;">
-              <button onclick="openKiListModal('qa')" style="padding:5px 12px;background:#dcfce7;color:#14532d;border:1.5px solid #16a34a;border-radius:20px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">🤖 KI generiert</button>
-              <button onclick="addQA()" style="padding:5px 12px;background:var(--wa);color:#fff;border:none;border-radius:6px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">+ Hinzufügen</button>
+              <button onclick="openKiListModal('qa')" style="padding:5px 14px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;">🤖 KI generiert</button>
+              <button onclick="addQA()" style="padding:5px 14px;background:#2d7a4f;border:none;color:#fff;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;">+ Hinzufügen</button>
             </div>
           </div>
-          <div style="font-size:.72rem;color:var(--mu);margin-bottom:10px;">Definiere wie der Bot auf spezifische Fragen antwortet.</div>
-          <div id="tr-qa-list"></div>
+          <div id="tr-qa-list"><div style="font-size:.8rem;color:#9ca3af;text-align:center;padding:12px;">Noch keine Q&As definiert</div></div>
         </div>
 
-        <!-- PROMPT PREVIEW -->
-        <div style="margin-bottom:16px;">
-          <button onclick="togglePromptPreview()" style="font-size:.75rem;color:var(--mu);background:none;border:none;cursor:pointer;font-family:inherit;padding:0;">🔍 System-Prompt Vorschau anzeigen</button>
+        <!-- ── PROMPT PREVIEW ── -->
+        <div style="margin-bottom:14px;">
+          <button onclick="togglePromptPreview()" style="font-size:.75rem;color:#6b7280;background:none;border:none;cursor:pointer;font-family:inherit;padding:0;">🔍 System-Prompt Vorschau anzeigen</button>
           <div id="tr-prompt-preview" style="display:none;margin-top:8px;background:#1e1e1e;color:#d4d4d4;border-radius:8px;padding:14px;font-size:.72rem;font-family:monospace;white-space:pre-wrap;max-height:200px;overflow-y:auto;"></div>
         </div>
 
-        <!-- ACTIONS -->
-        <div style="display:flex;gap:10px;">
-          <button onclick="saveBotConfig()" style="flex:1;padding:14px;background:#1b4332;color:#fff;border:none;border-radius:10px;font-size:.92rem;font-weight:800;cursor:pointer;font-family:inherit;">
-            💾 Konfiguration speichern
-          </button>
-          <button onclick="testBotWithConfig()" style="padding:14px 20px;background:#f0fdf4;border:1.5px solid #86efac;color:#15803d;border-radius:10px;font-size:.92rem;font-weight:800;cursor:pointer;font-family:inherit;">
-            🧪 Sofort testen →
-          </button>
+        <!-- ── ACTIONS ── -->
+        <div style="display:flex;gap:10px;margin-bottom:8px;">
+          <button onclick="saveBotConfig()" style="flex:1;padding:14px;background:#1b4332;color:#fff;border:none;border-radius:10px;font-size:.92rem;font-weight:800;cursor:pointer;font-family:inherit;">💾 Konfiguration speichern</button>
+          <button onclick="testBotWithConfig()" style="padding:14px 20px;background:#f0fdf4;border:1.5px solid #86efac;color:#15803d;border-radius:10px;font-size:.92rem;font-weight:800;cursor:pointer;font-family:inherit;">🧪 Sofort testen →</button>
         </div>
-        <div id="tr-save-status" style="font-size:.78rem;text-align:center;margin-top:8px;"></div>
-      </div>
+        <div id="tr-save-status" style="font-size:.78rem;text-align:center;min-height:20px;"></div>
+
 
       <div id="tr-empty" style="text-align:center;color:var(--mu);padding:30px;">Wähle eine Landingpage aus um den Bot zu konfigurieren.</div>
     </div>
