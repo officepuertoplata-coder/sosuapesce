@@ -1420,7 +1420,7 @@ async function initBotTraining() {
   }
   var params = new URLSearchParams(location.search);
   if (params.get('slug')) { sel.value = params.get('slug'); loadBotConfig(); }
-  await loadTemplatesList();
+  loadTemplatesList();
 }
 
 async function loadBotConfig() {
@@ -1637,13 +1637,23 @@ async function loadTemplatesList() {
     var r = await fetch(API + '/api/vk/admin/bot-templates');
     if (!r.ok) return;
     _templates = await r.json();
-    var sel = document.getElementById('tr-template-sel');
-    if (!sel) return;
-    sel.innerHTML = '<option value="">-- Vorlage auswählen --</option>';
-    _templates.forEach(function(t) {
-      sel.innerHTML += '<option value="' + t.id + '">' + esc(t.name) + '</option>';
-    });
-  } catch(e) {}
+    populateTemplatesList();
+  } catch(e) { console.error('loadTemplatesList error:', e); }
+}
+
+function populateTemplatesList() {
+  var sel = document.getElementById('tr-template-sel');
+  if (!sel) { setTimeout(populateTemplatesList, 200); return; }
+  sel.innerHTML = '';
+  var def = document.createElement('option');
+  def.value = ''; def.textContent = '-- Vorlage auswählen --';
+  sel.appendChild(def);
+  (_templates || []).forEach(function(t) {
+    var opt = document.createElement('option');
+    opt.value = t.id;
+    opt.textContent = t.name;
+    sel.appendChild(opt);
+  });
 }
 
 function loadTemplate() {
