@@ -99,9 +99,38 @@ tr:hover td{background:#f9fafb;}
   .btn-primary { padding: 13px !important; font-size: .88rem !important; }
   button { min-height: 36px; }
 
-  /* FEATURE→NUTZEN GRID */
-  [style*="grid-template-columns:140px"] { grid-template-columns: 1fr 28px !important; }
-  [style*="grid-template-columns:130px"] { grid-template-columns: 1fr 28px !important; }
+  /* FEATURE→NUTZEN / FOMO ROWS → STACK ON MOBILE */
+  [id="tr-fn-list"] > div,
+  [id="tr-fomo-list"] > div,
+  [id="tr-values-list"] > div {
+    grid-template-columns: 1fr 28px !important;
+    grid-template-rows: auto auto;
+  }
+  [id="tr-fn-list"] > div input:first-child,
+  [id="tr-fomo-list"] > div input:first-child,
+  [id="tr-values-list"] > div input:first-child {
+    grid-column: 1 / 2;
+    grid-row: 1;
+  }
+  [id="tr-fn-list"] > div input:nth-child(3),
+  [id="tr-fomo-list"] > div input:nth-child(3),
+  [id="tr-values-list"] > div input:nth-child(3) {
+    grid-column: 1 / 2;
+    grid-row: 2;
+  }
+  [id="tr-fn-list"] > div button,
+  [id="tr-fomo-list"] > div button,
+  [id="tr-values-list"] > div button {
+    grid-column: 2;
+    grid-row: 1 / 3;
+    align-self: center;
+  }
+  /* Header rows */
+  [id="tr-fn-list"] ~ div[style*="grid-template-columns"],
+  [style*="grid-template-columns:140px 1fr 28px"],
+  [style*="grid-template-columns:130px 1fr 28px"] {
+    display: none !important;
+  }
 
   /* VERHANDLUNG GRID */
   [style*="grid-template-columns:1fr 1fr"] { grid-template-columns: 1fr !important; }
