@@ -1470,39 +1470,59 @@ async function loadBotConfig() {
 }
 
 function getBotConfigFromForm() {
+  var langs = [];
+  if (document.getElementById('tr-lang-de') && document.getElementById('tr-lang-de').checked) langs.push('Deutsch');
+  if (document.getElementById('tr-lang-en') && document.getElementById('tr-lang-en').checked) langs.push('English');
+  if (document.getElementById('tr-lang-es') && document.getElementById('tr-lang-es').checked) langs.push('Español');
+  if (document.getElementById('tr-lang-fr') && document.getElementById('tr-lang-fr').checked) langs.push('Français');
+  if (document.getElementById('tr-lang-it') && document.getElementById('tr-lang-it').checked) langs.push('Italiano');
   return {
-    location: document.getElementById('tr-location').value.trim(),
-    parking: document.getElementById('tr-parking').value.trim(),
-    availability: document.getElementById('tr-availability').value.trim(),
-    product_story: document.getElementById('tr-story').value.trim(),
-    logistics: document.getElementById('tr-logistics').value.trim(),
-    min_price: parseFloat(document.getElementById('tr-minprice').value) || null,
-    tone: document.getElementById('tr-tone').value,
-    notes: document.getElementById('tr-notes').value.trim(),
+    bot_name: (document.getElementById('tr-botname') || {}).value || '',
+    context: (document.getElementById('tr-context') || {}).value || 'privat',
+    languages: langs,
+    location: (document.getElementById('tr-location') || {}).value || '',
+    parking: (document.getElementById('tr-parking') || {}).value || '',
+    availability: (document.getElementById('tr-availability') || {}).value || '',
+    product_story: (document.getElementById('tr-story') || {}).value || '',
+    logistics: (document.getElementById('tr-logistics') || {}).value || '',
+    min_price: parseFloat((document.getElementById('tr-minprice') || {}).value) || null,
+    tone: (document.getElementById('tr-tone') || {}).value || 'professionell',
+    notes: (document.getElementById('tr-notes') || {}).value || '',
+    emotion: (document.getElementById('tr-emotion') || {}).value || '',
+    fomo: (document.getElementById('tr-fomo') || {}).value || '',
+    persona: (document.getElementById('tr-persona') || {}).value || '',
+    feature_benefits: _botFNs.filter(function(fn) { return fn.feature && fn.benefit; }),
     qa_pairs: _botQAs.filter(function(qa) { return qa.q && qa.a; })
   };
 }
 
 async function saveBotConfig() {
-  if (!_currentTrainingSlug) return;
   var status = document.getElementById('tr-save-status');
-  status.textContent = '⏳ Speichern...';
+  if (!_currentTrainingSlug) {
+    status.textContent = '⚠️ Keine LP ausgewählt!';
+    status.style.color = '#dc2626';
+    return;
+  }
+  var cfg = getBotConfigFromForm();
+  status.textContent = '⏳ Speichere für: ' + _currentTrainingSlug;
   status.style.color = 'var(--mu)';
   try {
     var r = await fetch(API + '/api/vk/admin/bot-config/' + _currentTrainingSlug, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(getBotConfigFromForm())
+      body: JSON.stringify(cfg)
     });
+    var d = await r.json();
     if (r.ok) {
-      status.textContent = '✅ Gespeichert!';
+      status.textContent = '✅ Gespeichert für: ' + _currentTrainingSlug;
       status.style.color = '#15803d';
-      setTimeout(function() { status.textContent = ''; }, 3000);
+      setTimeout(function() { status.textContent = ''; }, 4000);
     } else {
-      throw new Error();
+      status.textContent = '❌ Server: ' + (d.error || r.status);
+      status.style.color = '#dc2626';
     }
   } catch(e) {
-    status.textContent = '❌ Fehler beim Speichern';
+    status.textContent = '❌ Netzwerkfehler: ' + e.message;
     status.style.color = '#dc2626';
   }
 }
@@ -1700,20 +1720,24 @@ async function saveTemplate() {
   var name = nameEl ? nameEl.value.trim() : '';
   if (!name) { if (status) { status.textContent = '⚠️ Bitte Namen eingeben'; } return; }
   var cfg = getBotConfigFromForm();
+  status.textContent = '⏳ Speichere Vorlage...';
   try {
     var r = await fetch(API + '/api/vk/admin/bot-templates', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ name: name, bot_config: cfg })
     });
+    var d = await r.json();
     if (r.ok) {
       if (nameEl) nameEl.value = '';
-      if (status) { status.textContent = '✅ Vorlage "' + name + '" gespeichert!'; }
+      status.textContent = '✅ Vorlage "' + name + '" gespeichert! Felder: ' + Object.keys(cfg).filter(function(k){return cfg[k]&&cfg[k]!==''&&cfg[k]!==null;}).length;
       showToast('💾 Vorlage gespeichert!');
-      await loadTemplatesList();
-    } else { throw new Error(); }
+      loadTemplatesList();
+    } else {
+      status.textContent = '❌ Server: ' + (d.error || r.status);
+    }
   } catch(e) {
-    if (status) { status.textContent = '❌ Fehler beim Speichern'; }
+    status.textContent = '❌ Netzwerkfehler: ' + e.message;
   }
 }
 
