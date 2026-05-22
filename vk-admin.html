@@ -1381,17 +1381,30 @@ var _botQAs = [];
 var _botFNs = []; // Feature → Nutzen pairs
 var _currentTrainingSlug = null;
 
-function initBotTraining() {
-  loadSandboxLPs(); // reuse existing LP loader
+async function initBotTraining() {
   var sel = document.getElementById('tr-slug');
   if (!sel) return;
-  // Populate from sandbox-slug options
-  setTimeout(function() {
-    var src = document.getElementById('sandbox-slug');
-    if (src && src.options.length > 1) {
-      sel.innerHTML = src.innerHTML;
-    }
-  }, 500);
+  // Try copy from sandbox-slug first (fast)
+  var src = document.getElementById('sandbox-slug');
+  if (src && src.options.length > 1) {
+    sel.innerHTML = src.innerHTML;
+  } else {
+    // Load directly from server
+    try {
+      var r = await fetch(API + '/api/vk/admin/active-lps');
+      var lps = r.ok ? await r.json() : [];
+      sel.innerHTML = '<option value="">-- LP auswählen --</option>';
+      lps.forEach(function(lp) {
+        sel.innerHTML += '<option value="' + lp.slug + '">' + (lp.title || lp.slug) + '</option>';
+      });
+    } catch(e) {}
+  }
+  // If URL has a slug param, auto-select it
+  var params = new URLSearchParams(location.search);
+  if (params.get('slug')) {
+    sel.value = params.get('slug');
+    loadBotConfig();
+  }
 }
 
 async function loadBotConfig() {
@@ -1491,7 +1504,7 @@ function testBotWithConfig() {
 }
 
 function addFN() {
-  _botFNs.push({ feature: '', benefit: '' });
+  _botFNs.unshift({ feature: '', benefit: '' });
   renderFNs();
 }
 
@@ -1518,7 +1531,7 @@ function renderFNs() {
 }
 
 function addQA() {
-  _botQAs.push({ q: '', a: '' });
+  _botQAs.unshift({ q: '', a: '' });
   renderQAs();
 }
 
