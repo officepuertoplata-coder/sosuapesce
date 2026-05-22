@@ -245,7 +245,7 @@ tr:hover td{background:#f9fafb;}
       <div style="display:flex;gap:10px;margin-bottom:16px;flex-wrap:wrap;">
         <div style="flex:1;min-width:200px;">
           <label style="font-size:.72rem;font-weight:800;color:var(--mu);display:block;margin-bottom:4px;">LANDINGPAGE</label>
-          <select id="sandbox-slug" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;" onchange="resetSandbox()">
+          <select id="sandbox-slug" style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;" onchange="resetSandbox(); updateSandboxModeBadge()">
             <option value="">-- LP auswählen --</option>
           </select>
         </div>
@@ -257,6 +257,11 @@ tr:hover td{background:#f9fafb;}
             <option value="hard">🔥 Hart</option>
           </select>
         </div>
+      </div>
+      <div id="sandbox-mode-badge" style="margin-bottom:12px;display:none;">
+        <span id="sandbox-mode-label" style="display:inline-flex;align-items:center;gap:6px;padding:5px 12px;border-radius:20px;font-size:.78rem;font-weight:700;background:#f0fdf4;border:1.5px solid #86efac;color:#15803d;">
+          🤖 KI-Modus: <span id="sandbox-mode-text">—</span>
+        </span>
       </div>
       <div id="sandbox-chat" style="height:380px;overflow-y:auto;background:#f9fafb;border:1.5px solid var(--border);border-radius:10px;padding:14px;margin-bottom:12px;display:flex;flex-direction:column;gap:10px;">
         <div style="text-align:center;color:var(--mu);font-size:.82rem;padding:20px;">LP auswählen und Nachricht senden.</div>
@@ -1066,7 +1071,8 @@ async function sendSandboxMsg() {
     await new Promise(function(r) { setTimeout(r, typingDelay); });
     if (data.payment_link) { appendSandboxMsg(reply.replace(/ZAHLUNG_LINK:\d+(\.\d+)?/, '').trim(), 'bot'); appendSandboxMsg('EINIGUNG – Bot würde Payment Link senden: EUR ' + data.payment_link.amount.toFixed(2), 'system'); }
     else { appendSandboxMsg(reply, 'bot'); }
-    var modelBadge = data.model && data.model.includes('opus') ? 'Opus (Preisverhandlung)' : 'Haiku (Produktfrage)';
+    var mName = data.model || '';
+    var modelBadge = mName.includes('opus') ? '🔮 Opus (Preisverhandlung)' : mName.includes('sonnet') ? '⚡ Sonnet (Verhandlung)' : '⚡ Haiku (Produktfrage)';
     chat.innerHTML += '<div style="text-align:center;font-size:.68rem;color:var(--mu);margin-top:-4px;">' + modelBadge + '</div>';
   } catch(e) { document.getElementById(typingId)?.remove(); appendSandboxMsg('Fehler: ' + e.message, 'error'); }
 }
@@ -1084,20 +1090,34 @@ function resetSandbox() {
   chat.innerHTML = '<div style="text-align:center;color:var(--mu);font-size:.82rem;padding:20px;">Konversation zurückgesetzt.</div>';
 }
 
+var _sandboxLPs = [];
 async function loadSandboxLPs() {
   try {
     var r = await fetch(API + '/api/vk/admin/active-lps');
     var lps = await r.json();
+    _sandboxLPs = lps || [];
     var sel = document.getElementById('sandbox-slug');
     if (!sel) return;
     sel.innerHTML = '<option value="">-- LP auswählen --</option>';
-    (lps || []).forEach(function(lp) {
+    _sandboxLPs.forEach(function(lp) {
       var opt = document.createElement('option');
       opt.value = lp.slug;
-      opt.textContent = (lp.title || lp.slug) + ' – EUR ' + (lp.sale_price || 0) + (lp.negotiation_level ? ' [' + lp.negotiation_level + ']' : '');
+      opt.textContent = (lp.title || lp.slug) + ' – EUR ' + (lp.sale_price || 0);
       sel.appendChild(opt);
     });
   } catch(e) { console.error('LP load error:', e); }
+}
+
+function updateSandboxModeBadge() {
+  var slug = document.getElementById('sandbox-slug')?.value;
+  var badge = document.getElementById('sandbox-mode-badge');
+  var modeText = document.getElementById('sandbox-mode-text');
+  if (!slug || !badge) return;
+  var lp = _sandboxLPs.find(function(l) { return l.slug === slug; });
+  var mode = lp?.ai_mode || 'sachbearbeiter';
+  var modeLabels = { sachbearbeiter: '👤 Sachbearbeiter (Haiku)', abteilungsleiter: '📊 Abteilungsleiter (Sonnet)', experte: '🎯 Experte (Opus)' };
+  if (modeText) modeText.textContent = modeLabels[mode] || mode;
+  if (badge) badge.style.display = 'block';
 }
 
 async function loadBusinessDiscounts() {
