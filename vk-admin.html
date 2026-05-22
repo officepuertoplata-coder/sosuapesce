@@ -294,19 +294,8 @@ tr:hover td{background:#f9fafb;}
           <div style="font-weight:800;font-size:.82rem;margin-bottom:12px;">📖 Produktinfo</div>
           <div style="margin-bottom:10px;">
             <label style="font-size:.72rem;font-weight:700;color:var(--mu);display:block;margin-bottom:4px;">Geschichte &amp; Zustand</label>
-            <div class="refine-wrap"><textarea id="tr-story" rows="3" placeholder="z.B. Gekauft 2019, nur selten genutzt, Originalrechnung und Box vorhanden, keine Kratzer." style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;resize:none;"></textarea>
-<button class="refine-btn" onclick="openRefine('tr-story','product_story')">✨</button>
-<div class="refine-panel" id="rp-tr-story">
-  <div class="refine-panel-title">✨ Mit KI verfeinern</div>
-  <div class="preset-row"><button class="preset-btn" onclick="selectPreset(this,'tr-story')">Ausführlicher</button><button class="preset-btn" onclick="selectPreset(this,'tr-story')">Kürzer</button><button class="preset-btn" onclick="selectPreset(this,'tr-story')">Persönlicher</button><button class="preset-btn" onclick="selectPreset(this,'tr-story')">Professioneller</button></div>
-  <input class="refine-input" id="ri-tr-story" placeholder="oder eigene Anweisung...">
-  <div class="refine-result" id="rr-tr-story"></div>
-  <div class="refine-actions">
-    <button onclick="runRefine('tr-story','product_story')" style="flex:1;padding:7px;background:#3b82f6;border:none;color:#fff;border-radius:6px;font-weight:700;font-size:.75rem;cursor:pointer;font-family:inherit;">🤖 Generieren</button>
-    <button onclick="applyRefine('tr-story')" id="ra-tr-story" style="flex:1;padding:7px;background:#22c55e;border:none;color:#fff;border-radius:6px;font-weight:700;font-size:.75rem;cursor:pointer;font-family:inherit;display:none;">✅ Übernehmen</button>
-    <button onclick="closeRefine('tr-story')" style="padding:7px 12px;background:rgba(255,255,255,.1);border:none;color:#fff;border-radius:6px;font-weight:700;font-size:.75rem;cursor:pointer;font-family:inherit;">✕</button>
-  </div>
-</div></div>
+            <textarea id="tr-story" rows="3" placeholder="z.B. Gekauft 2019, nur selten genutzt, Originalrechnung und Box vorhanden, keine Kratzer." style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;resize:none;"></textarea>
+<button class="refine-pill" onclick="openRefineModal('tr-story','product_story','Geschichte & Zustand')">✨ Mit KI verfeinern</button>
           </div>
           <div>
             <label style="font-size:.72rem;font-weight:700;color:var(--mu);display:block;margin-bottom:4px;">Transport &amp; Logistik</label>
@@ -337,72 +326,18 @@ tr:hover td{background:#f9fafb;}
         <!-- HINWEISE -->
         <div style="background:#f9fafb;border:1.5px solid var(--border);border-radius:10px;padding:16px;margin-bottom:12px;">
           <div style="font-weight:800;font-size:.82rem;margin-bottom:12px;">📝 Sonstige Hinweise</div>
-          <div class="refine-wrap"><textarea id="tr-notes" rows="2" placeholder="z.B. Bitte vor Besuch per WhatsApp ankündigen. Keine Barzahlung unter €500." style="width:100%;padding:9px 12px;border:1.5px solid var(--border);border-radius:8px;font-size:.85rem;font-family:inherit;resize:none;"></textarea>
-<button class="refine-btn" onclick="openRefine('tr-notes','notes')">✨</button>
-<div class="refine-panel" id="rp-tr-notes">
-  <div class="refine-panel-title">✨ Mit KI verfeinern</div>
-  <div class="preset-row"><button class="preset-btn" onclick="selectPreset(this,'tr-notes')">Kürzer</button><button class="preset-btn" onclick="selectPreset(this,'tr-notes')">Wichtiger</button><button class="preset-btn" onclick="selectPreset(this,'tr-notes')">Detaillierter</button></div>
-  <input class="refine-input" id="ri-tr-notes" placeholder="oder eigene Anweisung...">
-  <div class="refine-result" id="rr-tr-notes"></div>
-  <div class="refine-actions">
-    <button onclick="runRefine('tr-notes','notes')" style="flex:1;padding:7px;background:#3b82f6;border:none;color:#fff;border-radius:6px;font-weight:700;font-size:.75rem;cursor:pointer;font-family:inherit;">🤖 Generieren</button>
-    <button onclick="applyRefine('tr-notes')" id="ra-tr-notes" style="flex:1;padding:7px;background:#22c55e;border:none;color:#fff;border-radius:6px;font-weight:700;font-size:.75rem;cursor:pointer;font-family:inherit;display:none;">✅ Übernehmen</button>
-    <button onclick="closeRefine('tr-notes')" style="padding:7px 12px;background:rgba(255,255,255,.1);border:none;color:#fff;border-radius:6px;font-weight:700;font-size:.75rem;cursor:pointer;font-family:inherit;">✕</button>
-  </div>
-</div></div>
-        </div>
-
-        <!-- EMOTIONALER PITCH -->
-        <div style="background:linear-gradient(135deg,#1b4332,#2d7a4f);border-radius:10px;padding:16px;margin-bottom:12px;color:#fff;">
-          <div style="font-weight:800;font-size:.85rem;margin-bottom:6px;">🎯 Emotionaler Verkaufspitch</div>
-          <div style="font-size:.75rem;opacity:.85;margin-bottom:12px;">Warum WILL jemand dieses Produkt? Welches Gefühl, Status oder Lifestyle vermittelt es? Der Bot setzt das taktisch ein wenn der Käufer zögert.</div>
-          <div style="margin-bottom:10px;">
-            <label style="font-size:.72rem;font-weight:700;opacity:.8;display:block;margin-bottom:4px;">Das Produkt steht für...</label>
-            <div class="refine-wrap"><textarea id="tr-emotion" rows="3" placeholder="z.B. Ein Breitling ist nicht einfach eine Uhr — das ist das Ding das du anschaust bevor du ins Meeting gehst und weißt: ich bin bereit. Jeder der ihn kennt weiß was er bedeutet." style="width:100%;padding:9px 12px;border:none;border-radius:8px;font-size:.85rem;font-family:inherit;resize:none;background:rgba(255,255,255,.12);color:#fff;::placeholder-color:rgba(255,255,255,.5);"></textarea>
-<button class="refine-btn" onclick="openRefine('tr-emotion','emotion')">✨</button>
-<div class="refine-panel" id="rp-tr-emotion">
-  <div class="refine-panel-title">✨ Mit KI verfeinern</div>
-  <div class="preset-row"><button class="preset-btn" onclick="selectPreset(this,'tr-emotion')">Emotionaler</button><button class="preset-btn" onclick="selectPreset(this,'tr-emotion')">Status-Fokus</button><button class="preset-btn" onclick="selectPreset(this,'tr-emotion')">Lifestyle</button><button class="preset-btn" onclick="selectPreset(this,'tr-emotion')">Prestige</button><button class="preset-btn" onclick="selectPreset(this,'tr-emotion')">Abenteuer</button></div>
-  <input class="refine-input" id="ri-tr-emotion" placeholder="oder eigene Anweisung...">
-  <div class="refine-result" id="rr-tr-emotion"></div>
-  <div class="refine-actions">
-    <button onclick="runRefine('tr-emotion','emotion')" style="flex:1;padding:7px;background:#3b82f6;border:none;color:#fff;border-radius:6px;font-weight:700;font-size:.75rem;cursor:pointer;font-family:inherit;">🤖 Generieren</button>
-    <button onclick="applyRefine('tr-emotion')" id="ra-tr-emotion" style="flex:1;padding:7px;background:#22c55e;border:none;color:#fff;border-radius:6px;font-weight:700;font-size:.75rem;cursor:pointer;font-family:inherit;display:none;">✅ Übernehmen</button>
-    <button onclick="closeRefine('tr-emotion')" style="padding:7px 12px;background:rgba(255,255,255,.1);border:none;color:#fff;border-radius:6px;font-weight:700;font-size:.75rem;cursor:pointer;font-family:inherit;">✕</button>
-  </div>
-</div></div>
+          <textarea id="tr-emotion" rows="3" placeholder="z.B. Ein Breitling ist nicht einfach eine Uhr — das ist das Ding das du anschaust bevor du ins Meeting gehst und weißt: ich bin bereit. Jeder der ihn kennt weiß was er bedeutet." style="width:100%;padding:9px 12px;border:none;border-radius:8px;font-size:.85rem;font-family:inherit;resize:none;background:rgba(255,255,255,.12);color:#fff;::placeholder-color:rgba(255,255,255,.5);"></textarea>
+<button class="refine-pill" onclick="openRefineModal('tr-emotion','emotion','Emotionaler Pitch')">✨ Mit KI verfeinern</button>
           </div>
           <div style="margin-bottom:10px;">
             <label style="font-size:.72rem;font-weight:700;opacity:.8;display:block;margin-bottom:4px;">FOMO — Warum jetzt kaufen?</label>
-            <div class="refine-wrap"><input id="tr-fomo" type="text" placeholder="z.B. Dieses Modell wird nicht mehr produziert. Wer wartet, wartet zu lang." style="width:100%;padding:9px 12px;border:none;border-radius:8px;font-size:.85rem;font-family:inherit;background:rgba(255,255,255,.12);color:#fff;">
-<button class="refine-btn" onclick="openRefine('tr-fomo','fomo')">✨</button>
-<div class="refine-panel" id="rp-tr-fomo">
-  <div class="refine-panel-title">✨ Mit KI verfeinern</div>
-  <div class="preset-row"><button class="preset-btn" onclick="selectPreset(this,'tr-fomo')">Mehr Dringlichkeit</button><button class="preset-btn" onclick="selectPreset(this,'tr-fomo')">Knappheit</button><button class="preset-btn" onclick="selectPreset(this,'tr-fomo')">Preisanstieg</button><button class="preset-btn" onclick="selectPreset(this,'tr-fomo')">Andere Interessenten</button></div>
-  <input class="refine-input" id="ri-tr-fomo" placeholder="oder eigene Anweisung...">
-  <div class="refine-result" id="rr-tr-fomo"></div>
-  <div class="refine-actions">
-    <button onclick="runRefine('tr-fomo','fomo')" style="flex:1;padding:7px;background:#3b82f6;border:none;color:#fff;border-radius:6px;font-weight:700;font-size:.75rem;cursor:pointer;font-family:inherit;">🤖 Generieren</button>
-    <button onclick="applyRefine('tr-fomo')" id="ra-tr-fomo" style="flex:1;padding:7px;background:#22c55e;border:none;color:#fff;border-radius:6px;font-weight:700;font-size:.75rem;cursor:pointer;font-family:inherit;display:none;">✅ Übernehmen</button>
-    <button onclick="closeRefine('tr-fomo')" style="padding:7px 12px;background:rgba(255,255,255,.1);border:none;color:#fff;border-radius:6px;font-weight:700;font-size:.75rem;cursor:pointer;font-family:inherit;">✕</button>
-  </div>
-</div></div>
+            <input id="tr-fomo" type="text" placeholder="z.B. Dieses Modell wird nicht mehr produziert. Wer wartet, wartet zu lang." style="width:100%;padding:9px 12px;border:none;border-radius:8px;font-size:.85rem;font-family:inherit;background:rgba(255,255,255,.12);color:#fff;">
+<button class="refine-pill" onclick="openRefineModal('tr-fomo','fomo','FOMO')">✨ Mit KI verfeinern</button>
           </div>
           <div>
             <label style="font-size:.72rem;font-weight:700;opacity:.8;display:block;margin-bottom:4px;">Zielgruppe — Wer kauft das typischerweise?</label>
-            <div class="refine-wrap"><input id="tr-persona" type="text" placeholder="z.B. Erfolgreiche Männer 35-55, die wissen was sie wollen und nicht lange feilschen." style="width:100%;padding:9px 12px;border:none;border-radius:8px;font-size:.85rem;font-family:inherit;background:rgba(255,255,255,.12);color:#fff;">
-<button class="refine-btn" onclick="openRefine('tr-persona','persona')">✨</button>
-<div class="refine-panel" id="rp-tr-persona">
-  <div class="refine-panel-title">✨ Mit KI verfeinern</div>
-  <div class="preset-row"><button class="preset-btn" onclick="selectPreset(this,'tr-persona')">Jünger</button><button class="preset-btn" onclick="selectPreset(this,'tr-persona')">Älter</button><button class="preset-btn" onclick="selectPreset(this,'tr-persona')">Frauen</button><button class="preset-btn" onclick="selectPreset(this,'tr-persona')">Männer</button><button class="preset-btn" onclick="selectPreset(this,'tr-persona')">Geschäftlich</button></div>
-  <input class="refine-input" id="ri-tr-persona" placeholder="oder eigene Anweisung...">
-  <div class="refine-result" id="rr-tr-persona"></div>
-  <div class="refine-actions">
-    <button onclick="runRefine('tr-persona','persona')" style="flex:1;padding:7px;background:#3b82f6;border:none;color:#fff;border-radius:6px;font-weight:700;font-size:.75rem;cursor:pointer;font-family:inherit;">🤖 Generieren</button>
-    <button onclick="applyRefine('tr-persona')" id="ra-tr-persona" style="flex:1;padding:7px;background:#22c55e;border:none;color:#fff;border-radius:6px;font-weight:700;font-size:.75rem;cursor:pointer;font-family:inherit;display:none;">✅ Übernehmen</button>
-    <button onclick="closeRefine('tr-persona')" style="padding:7px 12px;background:rgba(255,255,255,.1);border:none;color:#fff;border-radius:6px;font-weight:700;font-size:.75rem;cursor:pointer;font-family:inherit;">✕</button>
-  </div>
-</div></div>
+            <input id="tr-persona" type="text" placeholder="z.B. Erfolgreiche Männer 35-55, die wissen was sie wollen und nicht lange feilschen." style="width:100%;padding:9px 12px;border:none;border-radius:8px;font-size:.85rem;font-family:inherit;background:rgba(255,255,255,.12);color:#fff;">
+<button class="refine-pill" onclick="openRefineModal('tr-persona','persona','Zielgruppe')">✨ Mit KI verfeinern</button>
           </div>
         </div>
 
@@ -1930,76 +1865,90 @@ function kiApply() {
 }
 
 
-// ── REFINE ────────────────────────────────────────────────────
-var _refinePending = {};
+// ── REFINE MODAL ─────────────────────────────────────────────
+var _refineFieldId = null;
+var _refineKey = null;
+var _refineResult = null;
 
-function openRefine(fieldId, key) {
-  // Close all other panels
-  document.querySelectorAll('.refine-panel').forEach(function(p) { p.classList.remove('open'); });
-  var panel = document.getElementById('rp-' + fieldId);
-  if (panel) panel.classList.toggle('open');
+var _refinePresets = {
+  emotion:       ['Emotionaler','Status-Fokus','Lifestyle','Prestige','Abenteuer'],
+  fomo:          ['Mehr Dringlichkeit','Knappheit','Preisanstieg','Andere Interessenten'],
+  persona:       ['Jünger','Älter','Frauen','Männer','Geschäftlich'],
+  product_story: ['Ausführlicher','Kürzer','Persönlicher','Professioneller'],
+  notes:         ['Kürzer','Wichtiger','Detaillierter'],
+};
+
+function openRefineModal(fieldId, key, label) {
+  _refineFieldId = fieldId;
+  _refineKey = key;
+  _refineResult = null;
+  var el = document.getElementById(fieldId);
+  var currentVal = el ? (el.value || el.textContent || '') : '';
+  document.getElementById('refine-modal-label').textContent = label;
+  document.getElementById('refine-modal-current').textContent = currentVal || '(leer)';
+  document.getElementById('refine-modal-input').value = '';
+  var resultEl = document.getElementById('refine-modal-result');
+  resultEl.style.display = 'none';
+  document.getElementById('refine-modal-apply-btn').style.display = 'none';
+  // Build presets
+  var presetsEl = document.getElementById('refine-modal-presets');
+  var presets = _refinePresets[key] || ['Stärker','Kürzer','Emotionaler','Professioneller'];
+  presetsEl.innerHTML = presets.map(function(p) {
+    return '<button onclick="selectRefinePreset(this)" style="padding:5px 12px;border:1.5px solid #bfdbfe;background:#eff6ff;color:#1d4ed8;border-radius:20px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">' + p + '</button>';
+  }).join('');
+  var modal = document.getElementById('refine-modal');
+  modal.style.display = 'flex';
 }
 
-function closeRefine(fieldId) {
-  var panel = document.getElementById('rp-' + fieldId);
-  if (panel) panel.classList.remove('open');
+function selectRefinePreset(btn) {
+  btn.closest('div').querySelectorAll('button').forEach(function(b) {
+    b.style.background = '#eff6ff'; b.style.color = '#1d4ed8';
+  });
+  btn.style.background = '#3b82f6'; btn.style.color = '#fff';
+  document.getElementById('refine-modal-input').value = btn.textContent;
 }
 
-function selectPreset(btn, fieldId) {
-  btn.closest('.preset-row').querySelectorAll('.preset-btn').forEach(function(b) { b.classList.remove('sel'); });
-  btn.classList.add('sel');
-  var input = document.getElementById('ri-' + fieldId);
-  if (input) input.value = btn.textContent;
+function closeRefineModal() {
+  document.getElementById('refine-modal').style.display = 'none';
 }
 
-async function runRefine(fieldId, key) {
-  var instruction = (document.getElementById('ri-' + fieldId) || {}).value || '';
-  var currentVal = (document.getElementById(fieldId) || {}).value || '';
-  if (!instruction.trim()) { instruction = 'Verbessere und verstärke diesen Text'; }
-  var result = document.getElementById('rr-' + fieldId);
-  var applyBtn = document.getElementById('ra-' + fieldId);
-  result.style.display = 'block';
-  result.textContent = '⏳ KI generiert...';
-  result.style.color = '#6b7280';
-  if (applyBtn) applyBtn.style.display = 'none';
+async function runRefineModal() {
+  var instruction = document.getElementById('refine-modal-input').value.trim() || 'Verbessere und verstärke diesen Text';
+  var currentVal = document.getElementById('refine-modal-current').textContent;
+  var genBtn = document.getElementById('refine-modal-gen-btn');
+  var resultEl = document.getElementById('refine-modal-result');
+  genBtn.textContent = '⏳ Generiert...'; genBtn.disabled = true;
+  resultEl.style.display = 'none';
   try {
     var r = await fetch(API + '/api/vk/admin/bot-ai-refine', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({
-        field: key,
-        current_value: currentVal,
-        instruction: instruction,
-        product_context: _currentTrainingSlug || ''
-      })
+      body: JSON.stringify({ field: _refineKey, current_value: currentVal, instruction: instruction })
     });
     var d = await r.json();
     if (!r.ok) throw new Error(d.error || 'Fehler');
-    _refinePending[fieldId] = d.result;
-    result.textContent = d.result;
-    result.style.color = '#1a1a1a';
-    if (applyBtn) applyBtn.style.display = 'block';
+    _refineResult = d.result;
+    resultEl.textContent = d.result;
+    resultEl.style.display = 'block';
+    document.getElementById('refine-modal-apply-btn').style.display = 'block';
   } catch(e) {
-    result.textContent = '❌ ' + e.message;
-    result.style.color = '#dc2626';
+    resultEl.textContent = '❌ ' + e.message;
+    resultEl.style.display = 'block';
+  } finally {
+    genBtn.textContent = '🤖 Generieren'; genBtn.disabled = false;
   }
 }
 
-function applyRefine(fieldId) {
-  var val = _refinePending[fieldId];
-  if (!val) return;
-  var el = document.getElementById(fieldId);
-  if (el) el.value = val;
-  closeRefine(fieldId);
+function applyRefineModal() {
+  if (!_refineResult || !_refineFieldId) return;
+  var el = document.getElementById(_refineFieldId);
+  if (el) el.value = _refineResult;
+  closeRefineModal();
   showToast('✅ Übernommen!');
 }
 
-
-function showToast(msg) {
-  const t = document.getElementById('toast');
-  t.textContent = msg; t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 3000);
-}
-</script>
-</body>
-</html>
+// Close modal on backdrop click
+document.addEventListener('click', function(e) {
+  var modal = document.getElementById('refine-modal');
+  if (e.target === modal) closeRefineModal();
+});
