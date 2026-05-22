@@ -294,7 +294,7 @@ tr:hover td{background:#f9fafb;}
         <div style="background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;"><div style="font-weight:800;font-size:.85rem;margin-bottom:12px;color:#1a1a1a;">🎯 Emotionaler Verkaufspitch</div>
         <div style="font-size:.75rem;color:#6b7280;margin-bottom:12px;">Der Bot setzt das taktisch ein wenn der Käufer zögert — nie als Script, immer natürlich.</div>
         <div style="margin-bottom:10px;"><label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Wofür steht dieses Produkt?</label><textarea id="tr-emotion" rows="3" placeholder="z.B. Ein Breitling ist nicht einfach eine Uhr — das ist das Ding das du anschaust bevor du ins Meeting gehst." style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;resize:none;"></textarea><button class="refine-pill" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 14px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;" onclick="openRefineModal('tr-emotion','emotion','Emotionaler Pitch')">✨ Mit KI verfeinern</button></div>
-        <div style="margin-bottom:10px;"><label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">FOMO — Warum jetzt kaufen?</label><input id="tr-fomo" type="text" placeholder="z.B. Dieses Modell wird nicht mehr produziert. Wer wartet, wartet zu lang." style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;"><button class="refine-pill" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 14px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;" onclick="openRefineModal('tr-fomo','fomo','FOMO')">✨ Mit KI verfeinern</button></div>
+        /div>
         <label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Zielgruppe — Wer kauft das?</label><input id="tr-persona" type="text" placeholder="z.B. Erfolgreiche Männer 35-55, die wissen was sie wollen." style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;"><button class="refine-pill" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 14px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;" onclick="openRefineModal('tr-persona','persona','Zielgruppe')">✨ Mit KI verfeinern</button>
 
           <!-- Produktwerte Tabelle -->
@@ -1475,7 +1475,6 @@ async function loadBotConfig() {
     document.getElementById('tr-tone').value = cfg.tone || 'professionell';
     document.getElementById('tr-notes').value = cfg.notes || '';
     document.getElementById('tr-emotion').value = cfg.emotion || '';
-    document.getElementById('tr-fomo').value = cfg.fomo || '';
     document.getElementById('tr-persona').value = cfg.persona || '';
     _botFNs = cfg.feature_benefits || [];
     renderFNs();
@@ -1512,7 +1511,6 @@ function getBotConfigFromForm() {
     tone: (document.getElementById('tr-tone') || {}).value || 'professionell',
     notes: (document.getElementById('tr-notes') || {}).value || '',
     emotion: (document.getElementById('tr-emotion') || {}).value || '',
-    fomo: (document.getElementById('tr-fomo') || {}).value || '',
     persona: (document.getElementById('tr-persona') || {}).value || '',
     feature_benefits: _botFNs.filter(function(fn) { return fn.feature && fn.benefit; }),
     qa_pairs: _botQAs.filter(function(qa) { return qa.q && qa.a; }),
@@ -1854,7 +1852,6 @@ function kiApply() {
   var d = _kiResult;
   if (d.product_story && document.getElementById('tr-story')) document.getElementById('tr-story').value = d.product_story;
   if (d.emotion && document.getElementById('tr-emotion')) document.getElementById('tr-emotion').value = d.emotion;
-  if (d.fomo && document.getElementById('tr-fomo')) document.getElementById('tr-fomo').value = d.fomo;
   if (d.persona && document.getElementById('tr-persona')) document.getElementById('tr-persona').value = d.persona;
   if (d.notes && document.getElementById('tr-notes')) document.getElementById('tr-notes').value = d.notes;
   if (d.feature_benefits && d.feature_benefits.length) {
