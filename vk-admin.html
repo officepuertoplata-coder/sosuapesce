@@ -295,7 +295,47 @@ tr:hover td{background:#f9fafb;}
         <div style="font-size:.75rem;color:#6b7280;margin-bottom:12px;">Der Bot setzt das taktisch ein wenn der Käufer zögert — nie als Script, immer natürlich.</div>
         <div style="margin-bottom:10px;"><label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Wofür steht dieses Produkt?</label><textarea id="tr-emotion" rows="3" placeholder="z.B. Ein Breitling ist nicht einfach eine Uhr — das ist das Ding das du anschaust bevor du ins Meeting gehst." style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;resize:none;"></textarea><button class="refine-pill" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 14px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;" onclick="openRefineModal('tr-emotion','emotion','Emotionaler Pitch')">✨ Mit KI verfeinern</button></div>
         <div style="margin-bottom:10px;"><label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">FOMO — Warum jetzt kaufen?</label><input id="tr-fomo" type="text" placeholder="z.B. Dieses Modell wird nicht mehr produziert. Wer wartet, wartet zu lang." style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;"><button class="refine-pill" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 14px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;" onclick="openRefineModal('tr-fomo','fomo','FOMO')">✨ Mit KI verfeinern</button></div>
-        <label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Zielgruppe — Wer kauft das?</label><input id="tr-persona" type="text" placeholder="z.B. Erfolgreiche Männer 35-55, die wissen was sie wollen." style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;"><button class="refine-pill" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 14px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;" onclick="openRefineModal('tr-persona','persona','Zielgruppe')">✨ Mit KI verfeinern</button></div>
+        <label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Zielgruppe — Wer kauft das?</label><input id="tr-persona" type="text" placeholder="z.B. Erfolgreiche Männer 35-55, die wissen was sie wollen." style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;"><button class="refine-pill" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 14px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;" onclick="openRefineModal('tr-persona','persona','Zielgruppe')">✨ Mit KI verfeinern</button>
+
+          <!-- Produktwerte Tabelle -->
+          <div style="margin-top:16px;border-top:1px solid #e5e7eb;padding-top:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <div>
+                <div style="font-weight:800;font-size:.82rem;color:#1a1a1a;margin-bottom:2px;">🏆 Produktwerte</div>
+                <div style="font-size:.72rem;color:#6b7280;">Bot erkennt welchen Wert der Käufer sucht und spricht ihn gezielt an.</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button onclick="openKiListModal('values')" style="padding:5px 14px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;">🤖 KI generiert</button>
+                <button onclick="addValue()" style="padding:5px 14px;background:#2d7a4f;border:none;color:#fff;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;">+ Hinzufügen</button>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:140px 1fr 28px;gap:6px;margin-bottom:6px;">
+              <div style="font-size:.68rem;font-weight:700;color:#6b7280;text-transform:uppercase;">Begriff / Wert</div>
+              <div style="font-size:.68rem;font-weight:700;color:#16a34a;text-transform:uppercase;">Bedeutung für dieses Produkt</div>
+              <div></div>
+            </div>
+            <div id="tr-values-list"><div style="font-size:.8rem;color:#9ca3af;text-align:center;padding:10px;">Noch keine Werte definiert</div></div>
+          </div>
+
+          <!-- FOMO Tabelle -->
+          <div style="margin-top:16px;border-top:1px solid #e5e7eb;padding-top:14px;">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+              <div>
+                <div style="font-weight:800;font-size:.82rem;color:#1a1a1a;margin-bottom:2px;">⏰ FOMO Argumente</div>
+                <div style="font-size:.72rem;color:#6b7280;">Bot wählt das passende Argument je nach Gesprächssituation.</div>
+              </div>
+              <div style="display:flex;gap:6px;">
+                <button onclick="openKiListModal('fomo_list')" style="padding:5px 14px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;">🤖 KI generiert</button>
+                <button onclick="addFOMO()" style="padding:5px 14px;background:#2d7a4f;border:none;color:#fff;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;">+ Hinzufügen</button>
+              </div>
+            </div>
+            <div style="display:grid;grid-template-columns:140px 1fr 28px;gap:6px;margin-bottom:6px;">
+              <div style="font-size:.68rem;font-weight:700;color:#6b7280;text-transform:uppercase;">Situation</div>
+              <div style="font-size:.68rem;font-weight:700;color:#16a34a;text-transform:uppercase;">Argument</div>
+              <div></div>
+            </div>
+            <div id="tr-fomo-list"><div style="font-size:.8rem;color:#9ca3af;text-align:center;padding:10px;">Noch keine FOMO Argumente</div></div>
+          </div><button class="refine-pill" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 14px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;" onclick="openRefineModal('tr-persona','persona','Zielgruppe')">✨ Mit KI verfeinern</button></div>
 
         <!-- ── HINWEISE ── -->
         <div style="background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;"><div style="font-weight:800;font-size:.85rem;margin-bottom:12px;color:#1a1a1a;">📝 Sonstige Hinweise</div><label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Wichtige Infos für den Bot</label><textarea id="tr-notes" rows="2" placeholder="z.B. Bitte vor Besuch per WhatsApp ankündigen. Keine Barzahlung unter €500." style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;resize:none;"></textarea><button class="refine-pill" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 14px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;" onclick="openRefineModal('tr-notes','notes','Hinweise')">✨ Mit KI verfeinern</button></div>
@@ -319,11 +359,7 @@ tr:hover td{background:#f9fafb;}
             <div></div>
           </div>
           <div id="tr-fn-list"><div style="font-size:.8rem;color:#9ca3af;text-align:center;padding:12px;">Noch keine Einträge</div></div>
-          <div style="margin-top:10px;background:#eff6ff;border-radius:8px;padding:10px 12px;font-size:.72rem;color:#1d4ed8;">
-            <strong>Beispiele:</strong><br>
-            Automatikwerk → Läuft von selbst, musst nie aufziehen<br>
-            Swiss Made → Gleiche Qualität wie Rolex, günstiger
-          </div>
+
         </div>
 
         <!-- ── Q&A ── -->
@@ -1443,6 +1479,10 @@ async function loadBotConfig() {
     document.getElementById('tr-persona').value = cfg.persona || '';
     _botFNs = cfg.feature_benefits || [];
     renderFNs();
+    _botValues = cfg.product_values || [];
+    renderValues();
+    _botFOMOs = cfg.fomo_list || [];
+    renderFOMOs();
     _botQAs = cfg.qa_pairs || [];
     renderQAs();
     updatePromptPreview();
@@ -1475,7 +1515,9 @@ function getBotConfigFromForm() {
     fomo: (document.getElementById('tr-fomo') || {}).value || '',
     persona: (document.getElementById('tr-persona') || {}).value || '',
     feature_benefits: _botFNs.filter(function(fn) { return fn.feature && fn.benefit; }),
-    qa_pairs: _botQAs.filter(function(qa) { return qa.q && qa.a; })
+    qa_pairs: _botQAs.filter(function(qa) { return qa.q && qa.a; }),
+    product_values: _botValues.filter(function(v) { return v.label && v.meaning; }),
+    fomo_list: _botFOMOs.filter(function(f) { return f.argument; })
   };
 }
 
@@ -1819,6 +1861,14 @@ function kiApply() {
     _botFNs = d.feature_benefits;
     renderFNs();
   }
+  if (d.product_values && d.product_values.length) {
+    _botValues = d.product_values;
+    renderValues();
+  }
+  if (d.fomo_list && d.fomo_list.length) {
+    _botFOMOs = d.fomo_list;
+    renderFOMOs();
+  }
   document.getElementById('ki-preview').style.display = 'none';
   document.getElementById('ki-status').textContent = '✅ Felder befüllt — jetzt speichern!';
   showToast('✅ KI-Daten übernommen!');
@@ -1921,6 +1971,12 @@ function openKiListModal(type) {
   if (type === 'fn') {
     titleEl.textContent = '🔄 Feature → Nutzen generieren';
     subEl.textContent = 'KI erstellt automatisch Paare für dein Produkt';
+  } else if (type === 'values') {
+    titleEl.textContent = '🏆 Produktwerte generieren';
+    subEl.textContent = 'KI ermittelt welche Werte dieses Produkt verkörpert';
+  } else if (type === 'fomo_list') {
+    titleEl.textContent = '⏰ FOMO Argumente generieren';
+    subEl.textContent = 'KI erstellt situative Dringlichkeitsargumente';
   } else {
     titleEl.textContent = '💬 FAQ generieren';
     subEl.textContent = 'KI erstellt typische Käufer-Fragen & Antworten';
@@ -1956,7 +2012,15 @@ async function runKiList() {
     _kiListData = d.items;
     // Render preview
     resultEl.innerHTML = (_kiListData || []).map(function(item, i) {
-      if (_kiListType === 'fn') {
+      if (_kiListType === 'values') {
+        return '<div style="padding:7px 0;border-bottom:1px solid #d1fae5;display:grid;grid-template-columns:120px 1fr;gap:8px;">' +
+          '<span style="font-weight:700;color:#374151;">' + esc(item.label||'') + '</span>' +
+          '<span style="color:#065f46;">' + esc(item.meaning||'') + '</span></div>';
+      } else if (_kiListType === 'fomo_list') {
+        return '<div style="padding:7px 0;border-bottom:1px solid #d1fae5;display:grid;grid-template-columns:120px 1fr;gap:8px;">' +
+          '<span style="font-weight:700;color:#374151;">' + esc(item.situation||'Allgemein') + '</span>' +
+          '<span style="color:#065f46;">' + esc(item.argument||'') + '</span></div>';
+      } else if (_kiListType === 'fn') {
         return '<div style="padding:7px 0;border-bottom:1px solid #d1fae5;display:flex;gap:8px;align-items:flex-start;">' +
           '<span style="font-weight:700;color:#374151;flex:1;">' + esc(item.feature || '') + '</span>' +
           '<span style="color:#6b7280;font-size:.78rem;">→</span>' +
@@ -1980,14 +2044,16 @@ async function runKiList() {
 function applyKiList() {
   if (!_kiListData) return;
   if (_kiListType === 'fn') {
-    _botFNs = _kiListData.map(function(item) {
-      return { feature: item.feature || '', benefit: item.benefit || '' };
-    });
+    _botFNs = _kiListData.map(function(item) { return { feature: item.feature || '', benefit: item.benefit || '' }; });
     renderFNs();
+  } else if (_kiListType === 'values') {
+    _botValues = _kiListData.map(function(item) { return { label: item.label || '', meaning: item.meaning || '' }; });
+    renderValues();
+  } else if (_kiListType === 'fomo_list') {
+    _botFOMOs = _kiListData.map(function(item) { return { situation: item.situation || '', argument: item.argument || '' }; });
+    renderFOMOs();
   } else {
-    _botQAs = _kiListData.map(function(item) {
-      return { q: item.q || '', a: item.a || '' };
-    });
+    _botQAs = _kiListData.map(function(item) { return { q: item.q || '', a: item.a || '' }; });
     renderQAs();
   }
   closeKiListModal();
