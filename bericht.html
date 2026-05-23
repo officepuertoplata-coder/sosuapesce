@@ -96,6 +96,35 @@ body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;backgrou
 .err-box{background:#fee2e2;border-left:4px solid #dc2626;border-radius:8px;padding:16px;color:#991b1b}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#1a1a1a;color:#fff;padding:10px 20px;border-radius:20px;font-size:.85rem;font-weight:700;transition:all .3s;opacity:0;z-index:9998;white-space:nowrap}
 #toast.show{transform:translateX(-50%) translateY(0);opacity:1}
+
+.fragen-card{background:#fff;border:2px solid #25D366;border-radius:14px;padding:16px;margin-bottom:12px;}
+.fragen-title{font-size:.88rem;font-weight:800;color:#1b4332;margin-bottom:4px;}
+.fragen-sub{font-size:.75rem;color:#6b7280;margin-bottom:14px;}
+.fragen-progress{height:6px;background:#e5e7eb;border-radius:3px;margin-bottom:14px;overflow:hidden;}
+.fragen-progress-bar{height:100%;background:#25D366;border-radius:3px;transition:width .3s;}
+.fragen-item{margin-bottom:12px;}
+.fragen-label{font-size:.78rem;font-weight:700;color:#374151;margin-bottom:5px;display:flex;align-items:center;gap:6px;}
+.fragen-important{background:#fef9c3;color:#92400e;font-size:.65rem;font-weight:800;padding:1px 6px;border-radius:10px;}
+.fragen-input{width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;}
+.fragen-input:focus{border-color:#25D366;outline:none;}
+.fragen-yesno{display:flex;gap:8px;}
+.fragen-yesno button{flex:1;padding:9px;border-radius:8px;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit;border:2px solid #e5e7eb;background:#fff;color:#374151;transition:all .2s;}
+.fragen-yesno button.on{border-color:#25D366;background:#f0fdf4;color:#15803d;}
+.btn-step2{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;padding:14px;background:linear-gradient(135deg,#1b4332,#25D366);color:#fff;border:none;border-radius:12px;font-size:.95rem;font-weight:800;cursor:pointer;font-family:inherit;margin-top:8px;}
+.btn-skip{width:100%;padding:10px;background:none;border:none;color:#9ca3af;font-size:.8rem;cursor:pointer;font-family:inherit;margin-top:4px;}
+
+.docs-section{background:#f8faff;border:1.5px solid #bfdbfe;border-radius:10px;padding:12px;margin-bottom:10px;}
+.docs-title{font-size:.75rem;font-weight:800;color:#1d4ed8;margin-bottom:8px;display:flex;align-items:center;justify-content:space-between;}
+.doc-item{display:flex;align-items:center;gap:8px;padding:7px 8px;background:#fff;border:1px solid #dbeafe;border-radius:7px;margin-bottom:5px;font-size:.78rem;}
+.doc-icon{font-size:1rem;flex-shrink:0;}
+.doc-label{flex:1;font-weight:600;color:#1e40af;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.doc-link{font-size:.7rem;color:#6b7280;flex-shrink:0;}
+.doc-del{flex-shrink:0;background:none;border:none;color:#ef4444;cursor:pointer;font-size:.9rem;padding:0 2px;}
+.docs-add-row{display:flex;gap:6px;margin-top:8px;}
+.docs-add-input{flex:1;padding:7px 10px;border:1.5px solid #bfdbfe;border-radius:7px;font-size:.78rem;font-family:inherit;background:#fff;}
+.docs-add-btn{padding:7px 14px;background:#1d4ed8;color:#fff;border:none;border-radius:7px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.docs-pdf-btn{padding:7px 12px;background:#f0f9ff;border:1.5px solid #bfdbfe;color:#1d4ed8;border-radius:7px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+
 </style>
 </head>
 <body>
@@ -285,6 +314,14 @@ function buildArt(a,idx){
     h+='<div class="photo-row" id="pr-'+a.id+'" data-zid="'+a.id+'">'+photoHTML+addBtn+'</div>';
   h+='<div style="font-size:.75rem;font-weight:600;color:#9ca3af;margin-bottom:4px;">&#8505;&#65039; Zusatzinfos f&uuml;r die KI (optional)</div>';
   h+='<textarea class="notes-ta" id="nt-'+a.id+'" placeholder="z.B. Gr&ouml;&szlig;e M, Baujahr 2019..." onblur="saveNotes(\''+a.id+'\',this.value)" oninput="notesCache[\''+a.id+'\']=this.value">'+esc(notes)+'</textarea>';
+  // Fragekatalog-Container (wird nach Erstanalyse befüllt)
+  if(a.status==='analyzed'&&a.analysis&&a.analysis.title_short){
+    h+='<div id="fragen-'+a.id+'"><div style="text-align:center;padding:12px;"><button onclick="loadFragen(\''+a.id+'\')" style="padding:10px 20px;background:#f0fdf4;border:2px solid #25D366;color:#15803d;border-radius:10px;font-size:.82rem;font-weight:800;cursor:pointer;font-family:inherit;">🎯 Bericht mit KI optimieren</button></div></div>';
+  } else {
+    h+='<div id="fragen-'+a.id+'"></div>';
+  }
+  // Dokumente Section
+  h+='<div id="docs-'+a.id+'"></div>';
   /* footer */
   h+=buildDaySel(a);
   h+=buildLP(a);
@@ -532,6 +569,8 @@ async function delArt(id){
 
 /* coupon */
 function attachEvents(){
+  // Dokumente für alle Artikel laden
+  (sd.articles||[]).forEach(function(a){ loadDocs(a.id); });
   var inp=document.getElementById('cpn-in');
   if(inp){inp.addEventListener('input',()=>inp.value=inp.value.toUpperCase());inp.addEventListener('keydown',e=>{if(e.key==='Enter')valCoupon();});}
 }
@@ -566,6 +605,185 @@ async function redeemFree(){
     location.href='ergebnis.html?s='+sessionToken;
   }catch(e){alert('Fehler: '+e.message);}
 }
+
+// ── FRAGEKATALOG ──────────────────────────────────────────────────────────
+var _fragenData = {}; // artId → {questions, answers}
+
+async function loadFragen(artId) {
+  try {
+    var r = await fetch(API + '/api/vk/article/' + artId + '/questions');
+    var d = await r.json();
+    if (!d.questions || !d.questions.length) return;
+    _fragenData[artId] = { questions: d.questions, answers: {} };
+    renderFragen(artId);
+  } catch(e) { console.error('loadFragen:', e); }
+}
+
+function renderFragen(artId) {
+  var fd = _fragenData[artId];
+  if (!fd) return;
+  var el = document.getElementById('fragen-' + artId);
+  if (!el) return;
+  var qs = fd.questions;
+  var ans = fd.answers;
+  var answered = qs.filter(function(q){return ans[q.id] && ans[q.id] !== '';}).length;
+  var pct = Math.round(answered / qs.length * 100);
+
+  var html = '<div class="fragen-card">'
+    + '<div class="fragen-title">🎯 Bericht optimieren — ' + answered + '/' + qs.length + ' Angaben</div>'
+    + '<div class="fragen-sub">Je mehr du ausfüllst, desto genauer werden Preis und Beschreibung.</div>'
+    + '<div class="fragen-progress"><div class="fragen-progress-bar" style="width:' + pct + '%"></div></div>';
+
+  qs.forEach(function(q) {
+    var val = ans[q.id] || '';
+    html += '<div class="fragen-item">';
+    html += '<div class="fragen-label">' + esc(q.label) + (q.important ? '<span class="fragen-important">★ Wichtig</span>' : '') + '</div>';
+
+    if (q.type === 'yesno') {
+      html += '<div class="fragen-yesno">'
+        + '<button class="' + (val==='Ja'?'on':'') + '" onclick="setAntwort('' + artId + '','' + q.id + '','Ja')">Ja</button>'
+        + '<button class="' + (val==='Nein'?'on':'') + '" onclick="setAntwort('' + artId + '','' + q.id + '','Nein')">Nein</button>'
+        + '<button class="' + (val==='Unbekannt'?'on':'') + '" onclick="setAntwort('' + artId + '','' + q.id + '','Unbekannt')">Weiß nicht</button>'
+        + '</div>';
+    } else {
+      html += '<input class="fragen-input" type="' + (q.type==='number'?'number':'text') + '" '
+        + 'placeholder="' + esc(q.placeholder||'') + '" '
+        + 'value="' + esc(val) + '" '
+        + 'oninput="setAntwort('' + artId + '','' + q.id + '',this.value)">';
+    }
+    html += '</div>';
+  });
+
+  html += '<button class="btn-step2" onclick="analyzeStep2('' + artId + '')">⚡ Bericht optimieren</button>';
+  html += '<button class="btn-skip" onclick="skipFragen('' + artId + '')">Überspringen — Standardbericht verwenden</button>';
+  html += '</div>';
+  el.innerHTML = html;
+}
+
+function setAntwort(artId, qId, val) {
+  if (!_fragenData[artId]) return;
+  _fragenData[artId].answers[qId] = val;
+  renderFragen(artId);
+}
+
+function skipFragen(artId) {
+  var el = document.getElementById('fragen-' + artId);
+  if (el) el.style.display = 'none';
+}
+
+async function analyzeStep2(artId) {
+  var fd = _fragenData[artId];
+  if (!fd) return;
+  var btn = document.querySelector('#fragen-' + artId + ' .btn-step2');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Wird optimiert...'; }
+  try {
+    // Antworten speichern
+    await fetch(API + '/api/vk/article/' + artId + '/answers', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ answers: fd.answers })
+    });
+    // Schritt 2 Analyse starten
+    var r = await fetch(API + '/api/vk/article/' + artId + '/analyze-step2', { method: 'POST' });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Fehler');
+    // Seite neu laden um optimierten Bericht zu zeigen
+    location.reload();
+  } catch(e) {
+    if (btn) { btn.disabled = false; btn.textContent = '⚡ Bericht optimieren'; }
+    alert('Fehler: ' + e.message);
+  }
+}
+
+
+// ── DOKUMENTE (PDFs + Links) ──────────────────────────────────────────────
+var _docsCache = {}; // artId → []
+
+async function loadDocs(artId) {
+  try {
+    var r = await fetch(API + '/api/vk/article/' + artId + '/docs');
+    var docs = await r.json();
+    _docsCache[artId] = docs;
+    renderDocs(artId);
+  } catch(e) { console.error('loadDocs:', e); }
+}
+
+function renderDocs(artId) {
+  var el = document.getElementById('docs-' + artId);
+  if (!el) return;
+  var docs = _docsCache[artId] || [];
+  var html = '<div class="docs-section">'
+    + '<div class="docs-title"><span>📎 Dokumente & Links <span style="background:#dbeafe;color:#1d4ed8;font-size:.65rem;padding:1px 7px;border-radius:10px;margin-left:4px;">' + docs.length + '</span></span></div>';
+
+  docs.forEach(function(d) {
+    var icon = d.type === 'pdf' ? '📄' : d.type === 'link' ? '🔗' : '📎';
+    html += '<div class="doc-item">'
+      + '<span class="doc-icon">' + icon + '</span>'
+      + '<span class="doc-label">' + esc(d.label) + '</span>'
+      + (d.public_url ? '<a href="' + d.public_url + '" target="_blank" class="doc-link">Öffnen</a>' : '')
+      + '<button class="doc-del" onclick="deleteDoc('' + d.id + '','' + artId + '')">✕</button>'
+      + '</div>';
+  });
+
+  // Link hinzufügen
+  html += '<div class="docs-add-row">'
+    + '<input class="docs-add-input" id="doc-label-' + artId + '" placeholder="Bezeichnung (z.B. Wartungsbuch)">'
+    + '<input class="docs-add-input" id="doc-url-' + artId + '" placeholder="https://...">'
+    + '<button class="docs-add-btn" onclick="addDocLink('' + artId + '')">+ Link</button>'
+    + '</div>'
+    + '<div class="docs-add-row" style="margin-top:5px;">'
+    + '<input class="docs-add-input" id="doc-pdf-label-' + artId + '" placeholder="Bezeichnung (z.B. Rechnung)">'
+    + '<button class="docs-pdf-btn" onclick="trigDocPDF('' + artId + '')">📄 PDF hochladen</button>'
+    + '<input type="file" id="doc-pdf-' + artId + '" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="uploadDocPDF('' + artId + '',this)">'
+    + '</div>'
+    + '</div>';
+
+  el.innerHTML = html;
+}
+
+async function addDocLink(artId) {
+  var label = (document.getElementById('doc-label-' + artId) || {}).value || '';
+  var url = (document.getElementById('doc-url-' + artId) || {}).value || '';
+  if (!label || !url) { alert('Bezeichnung und URL erforderlich'); return; }
+  try {
+    var sessId = sd && sd.id ? sd.id : null;
+    await fetch(API + '/api/vk/article/' + artId + '/doc', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({ type: 'link', label: label, url: url, session_id: sessId })
+    });
+    await loadDocs(artId);
+  } catch(e) { alert('Fehler: ' + e.message); }
+}
+
+function trigDocPDF(artId) { document.getElementById('doc-pdf-' + artId).click(); }
+
+async function uploadDocPDF(artId, input) {
+  var file = input.files[0];
+  if (!file) return;
+  var label = (document.getElementById('doc-pdf-label-' + artId) || {}).value || file.name;
+  var reader = new FileReader();
+  reader.onload = async function() {
+    var base64 = reader.result.split(',')[1];
+    try {
+      var sessId = sd && sd.id ? sd.id : null;
+      await fetch(API + '/api/vk/article/' + artId + '/doc', {
+        method: 'POST',
+        headers: {'Content-Type':'application/json'},
+        body: JSON.stringify({ type: 'pdf', label: label, file_base64: base64, file_name: file.name, content_type: file.type, session_id: sessId })
+      });
+      await loadDocs(artId);
+    } catch(e) { alert('Fehler: ' + e.message); }
+  };
+  reader.readAsDataURL(file);
+}
+
+async function deleteDoc(docId, artId) {
+  if (!confirm('Dokument löschen?')) return;
+  await fetch(API + '/api/vk/doc/' + docId, { method: 'DELETE' });
+  await loadDocs(artId);
+}
+
 </script>
 </body>
 </html>
