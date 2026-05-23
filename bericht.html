@@ -625,55 +625,75 @@ function renderFragen(artId) {
   var fd = _fragenData[artId];
   var qs = fd.questions;
   var ans = fd.answers;
-  var answered = qs.filter(function(q){return ans[q.id] && ans[q.id] !== '';}).length;
-  var pct = Math.round(answered / qs.length * 100);
+  var answered = qs.filter(function(q){return ans[q.id]&&ans[q.id]!=='';}).length;
+  var pct = Math.round(answered/qs.length*100);
 
   var html = '<div class="fragen-card">'
-    + '<div class="fragen-title">&#127919; Bericht optimieren &#8212; ' + answered + '/' + qs.length + ' Angaben</div>'
-    + '<div class="fragen-sub">Je mehr du ausf&#252;llst, desto genauer werden Preis und Beschreibung.</div>'
-    + '<div class="fragen-progress"><div class="fragen-progress-bar" style="width:' + pct + '%"></div></div>';
+    + '<div class="fragen-title">&#127919; Bericht optimieren &#8212; '+answered+'/'+qs.length+' Angaben</div>'
+    + '<div class="fragen-sub">Mehr Angaben = genauerer Preis und bessere Texte.</div>'
+    + '<div class="fragen-progress"><div class="fragen-progress-bar" style="width:'+pct+'%"></div></div>';
 
   qs.forEach(function(q) {
     var val = ans[q.id] || '';
-    html += '<div class="fragen-item">';
-    html += '<div class="fragen-label">' + esc(q.label) + (q.important ? '<span class="fragen-important">&#9733; Wichtig</span>' : '') + '</div>';
+    var hasVal = val !== '';
+    html += '<div class="fragen-item" style="position:relative;">'
+      + '<div class="fragen-label" style="display:flex;align-items:center;gap:5px;">'
+      + esc(q.label)
+      + (q.important ? '<span class="fragen-important">&#9733; Wichtig</span>' : '')
+      + (hasVal ? '<button data-aid="'+artId+'" data-qid="'+q.id+'" class="fq-clear-antwort" style="margin-left:auto;background:none;border:none;color:#9ca3af;cursor:pointer;font-size:.8rem;">&#10005;</button>' : '')
+      + '</div>';
+
     if (q.type === 'yesno') {
       html += '<div class="fragen-yesno">';
       ['Ja','Nein','Wei&#223; nicht'].forEach(function(v, vi) {
-        var rawVal = ['Ja','Nein','Unbekannt'][vi];
-        html += '<button data-aid="' + artId + '" data-qid="' + q.id + '" data-val="' + rawVal + '" class="fq-yn-btn' + (val===rawVal?' on':'') + '">' + v + '</button>';
+        var rawV = ['Ja','Nein','Unbekannt'][vi];
+        html += '<button data-aid="'+artId+'" data-qid="'+q.id+'" data-val="'+rawV+'" class="fq-yn-bericht'+(val===rawV?' on':'')+'">'+v+'</button>';
       });
       html += '</div>';
     } else {
-      html += '<input class="fragen-input" type="' + (q.type==='number'?'number':'text') + '" '
-        + 'placeholder="' + esc(q.placeholder||'') + '" '
-        + 'value="' + esc(val) + '" '
-        + 'data-aid="' + artId + '" data-qid="' + q.id + '" '
-        + 'oninput="setAntwortInput(this)">';
+      html += '<input class="fragen-input" type="'+(q.type==='number'?'number':'text')+'" '
+        + 'placeholder="'+esc(q.placeholder||'')+'" value="'+esc(val)+'" '
+        + 'data-aid="'+artId+'" data-qid="'+q.id+'" '
+        + 'onblur="setAntwortBlur(this)" oninput="updateFragenProgress(''+artId+'')">';
     }
     html += '</div>';
   });
 
-  html += '<button data-aid="' + artId + '" class="btn-step2 fq-step2-btn">&#9889; Bericht optimieren</button>';
-  html += '<button data-aid="' + artId + '" class="btn-skip fq-skip-btn">&#220;berspringen &#8212; Standardbericht verwenden</button>';
+  html += '<button data-aid="'+artId+'" class="btn-step2 fq-step2-start">&#9889; Bericht optimieren</button>';
+  html += '<button data-aid="'+artId+'" class="btn-skip fq-skip-start">&#220;berspringen</button>';
   html += '</div>';
   el.innerHTML = html;
 
-  // Attach events via JS (no inline onclick needed)
-  el.querySelectorAll('.fq-yn-btn').forEach(function(btn) {
-    btn.addEventListener('click', function() { setAntwort(this.dataset.aid, this.dataset.qid, this.dataset.val); });
+  el.querySelectorAll('.fq-yn-bericht').forEach(function(btn){
+    btn.addEventListener('click', function(){ setAntwort(this.dataset.aid, this.dataset.qid, this.dataset.val); });
   });
-  el.querySelectorAll('.fq-step2-btn').forEach(function(btn) {
-    btn.addEventListener('click', function() { analyzeStep2(this.dataset.aid); });
+  el.querySelectorAll('.fq-clear-antwort').forEach(function(btn){
+    btn.addEventListener('click', function(){ setAntwort(this.dataset.aid, this.dataset.qid, ''); });
   });
-  el.querySelectorAll('.fq-skip-btn').forEach(function(btn) {
-    btn.addEventListener('click', function() { skipFragen(this.dataset.aid); });
+  el.querySelectorAll('.fq-step2-start').forEach(function(btn){
+    btn.addEventListener('click', function(){ analyzeStep2(this.dataset.aid); });
+  });
+  el.querySelectorAll('.fq-skip-start').forEach(function(btn){
+    btn.addEventListener('click', function(){ skipFragen(this.dataset.aid); });
   });
 }
 
-function setAntwortInput(input) {
-  setAntwort(input.dataset.aid, input.dataset.qid, input.value);
+function updateFragenProgress(artId) {
+  var el = document.getElementById('fragen-' + artId);
+  if (!el || !_fragenData[artId]) return;
+  var fd = _fragenData[artId];
+  el.querySelectorAll('.fragen-input').forEach(function(inp){ fd.answers[inp.dataset.qid] = inp.value; });
+  var answered = fd.questions.filter(function(q){ return fd.answers[q.id]&&fd.answers[q.id]!==''; }).length;
+  var pct = Math.round(answered/fd.questions.length*100);
+  var bar = el.querySelector('.fragen-progress-bar');
+  if (bar) bar.style.width = pct + '%';
+  var title = el.querySelector('.fragen-title');
+  if (title) title.textContent = '🎯 Bericht optimieren — '+answered+'/'+fd.questions.length+' Angaben';
 }
+
+
+function setAntwortInput(input) { setAntwort(input.dataset.aid, input.dataset.qid, input.value); }
+function setAntwortBlur(input) { setAntwort(input.dataset.aid, input.dataset.qid, input.value); }
 function setAntwort(artId, qId, val) {
   if (!_fragenData[artId]) return;
   _fragenData[artId].answers[qId] = val;
