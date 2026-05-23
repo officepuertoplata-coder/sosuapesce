@@ -168,6 +168,7 @@ tr:hover td{background:#f9fafb;}
   <button class="tbtn" onclick="showSection('coupons')" id="btnCoupons">🎟️ Gutscheine</button>
   <button class="tbtn" onclick="showSection('business')" id="btnBusiness">🏢 Business</button>
   <button class="tbtn" onclick="showSection('aiconfig')" id="btnAiconfig">⚙️ KI Config</button>
+  <button class="tbtn" onclick="showSection('escalations')" id="btnEscalations">📞 Anfragen</button>
   <div class="nav-right"><button class="tbtn" onclick="doLogout()">Ausloggen</button></div>
 </nav>
 
@@ -724,6 +725,16 @@ tr:hover td{background:#f9fafb;}
   </div>
 
   <!-- ── KI KONFIGURATION ── -->
+  <div id="section-escalations" style="display:none;">
+    <div style="max-width:920px;margin:0 auto;padding:16px 0;">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px;">
+        <div><div style="font-size:1.1rem;font-weight:800;">📞 Kaufanfragen</div><div style="font-size:.8rem;color:#6b7280;margin-top:2px;">Interessenten die an den Verkaufsexperten weitergeleitet wurden</div></div>
+        <button onclick="loadEscalations()" style="padding:8px 16px;background:#f3f4f6;border:none;border-radius:8px;font-size:.82rem;font-weight:700;cursor:pointer;font-family:inherit;">↻ Aktualisieren</button>
+      </div>
+      <div id="esc-table-wrap"><div style="text-align:center;padding:40px;color:#9ca3af;">Wird geladen...</div></div>
+    </div>
+  </div>
+
   <div id="section-aiconfig" style="display:none;">
     <div class="table-box">
       <div class="table-hd">
@@ -764,6 +775,47 @@ let sessions = [];
 let currentFilter = 'all';
 
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
+
+// ── ESKALATIONEN ─────────────────────────────────────────────────────────
+async function loadEscalations() {
+  var wrap = document.getElementById('esc-table-wrap');
+  if (!wrap) return;
+  try {
+    var r = await fetch(API + '/api/vk/admin/escalations');
+    var data = await r.json();
+    if (!data.length) { wrap.innerHTML = '<div style="text-align:center;padding:40px;color:#9ca3af;font-size:.88rem;">Noch keine Anfragen</div>'; return; }
+    var sColors = { new:'#fef9c3', contacted:'#dbeafe', done:'#dcfce7', closed:'#f3f4f6' };
+    var sLabels = { new:'🟡 Neu', contacted:'🔵 Kontaktiert', done:'✅ Erledigt', closed:'⚫ Geschlossen' };
+    var html = '<div style="overflow-x:auto;"><table style="width:100%;border-collapse:collapse;font-size:.82rem;">'
+      + '<thead><tr style="border-bottom:2px solid #e5e7eb;">'
+      + '<th style="text-align:left;padding:10px 8px;color:#6b7280;font-weight:800;white-space:nowrap;">ARTIKEL</th>'
+      + '<th style="text-align:left;padding:10px 8px;color:#6b7280;font-weight:800;">KONTAKT</th>'
+      + '<th style="text-align:left;padding:10px 8px;color:#6b7280;font-weight:800;">ERREICHBAR</th>'
+      + '<th style="text-align:left;padding:10px 8px;color:#6b7280;font-weight:800;">DATUM</th>'
+      + '<th style="text-align:left;padding:10px 8px;color:#6b7280;font-weight:800;">STATUS</th>'
+      + '</tr></thead><tbody>';
+    data.forEach(function(e) {
+      var d = new Date(e.created_at).toLocaleDateString('de-AT',{day:'2-digit',month:'2-digit',year:'2-digit',hour:'2-digit',minute:'2-digit'});
+      var icon = e.buyer_contact_type === 'Telefon' ? '📞' : '✉️';
+      html += '<tr style="border-bottom:1px solid #f3f4f6;">'
+        + '<td style="padding:12px 8px;"><div style="font-weight:700;">' + esc(e.article_title||e.lp_slug||'-') + '</div>'
+        + (e.lp_slug?'<a href="https://p.converdino.com/p/'+esc(e.lp_slug)+'" target="_blank" style="font-size:.72rem;color:#25D366;">LP ansehen</a>':'') + '</td>'
+        + '<td style="padding:12px 8px;">' + icon + ' <strong>' + esc(e.buyer_contact) + '</strong><br><span style="font-size:.72rem;color:#9ca3af;">via ' + esc(e.buyer_contact_type) + '</span></td>'
+        + '<td style="padding:12px 8px;">' + esc(e.buyer_availability||'-') + '</td>'
+        + '<td style="padding:12px 8px;color:#9ca3af;white-space:nowrap;">' + d + '</td>'
+        + '<td style="padding:12px 8px;"><select onchange="updateEscStatus(''+e.id+'',this.value)" style="padding:5px 8px;border:1.5px solid #e5e7eb;border-radius:6px;font-size:.75rem;font-family:inherit;background:'+sColors[e.status||'new']+';cursor:pointer;">'
+        + ['new','contacted','done','closed'].map(function(s){return '<option value="'+s+'"'+(e.status===s?' selected':'')+'>'+sLabels[s]+'</option>';}).join('')
+        + '</select></td></tr>';
+    });
+    wrap.innerHTML = html + '</tbody></table></div>';
+  } catch(err) { wrap.innerHTML = '<div style="color:#ef4444;padding:16px;">Fehler: ' + err.message + '</div>'; }
+}
+async function updateEscStatus(id, status) {
+  try {
+    await fetch(API + '/api/vk/admin/escalations/' + id, { method:'PUT', headers:{'Content-Type':'application/json'}, body:JSON.stringify({status}) });
+    showToast('Status aktualisiert');
+  } catch(e) { showToast('Fehler'); }
+}
 
 function showToast(msg, duration) {
   var t = document.getElementById('toast');
@@ -929,6 +981,8 @@ function showSection(name) {
   document.getElementById('section-business').style.display = name === 'business'  ? 'block' : 'none';
   document.getElementById('section-orders').style.display   = name === 'orders'    ? 'block' : 'none';
   document.getElementById('section-aiconfig').style.display = name === 'aiconfig'  ? 'block' : 'none';
+  var escEl = document.getElementById('section-escalations');
+  if (escEl) { escEl.style.display = name === 'escalations' ? 'block' : 'none'; if (name === 'escalations') loadEscalations(); }
   var ve = document.getElementById('section-verkaeufe');
   if (ve) ve.style.display = name === 'verkaeufe' ? 'block' : 'none';
   var bs = document.getElementById('section-botsandbox');
