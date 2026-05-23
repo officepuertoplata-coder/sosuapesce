@@ -641,9 +641,9 @@ function renderFragen(artId) {
 
     if (q.type === 'yesno') {
       html += '<div class="fragen-yesno">'
-        + '<button class="' + (val==='Ja'?'on':'') + '" onclick="setAntwort('' + artId + '','' + q.id + '','Ja')">Ja</button>'
-        + '<button class="' + (val==='Nein'?'on':'') + '" onclick="setAntwort('' + artId + '','' + q.id + '','Nein')">Nein</button>'
-        + '<button class="' + (val==='Unbekannt'?'on':'') + '" onclick="setAntwort('' + artId + '','' + q.id + '','Unbekannt')">Weiß nicht</button>'
+        + '<button class="' + (val==='Ja'?'on':'') + '" onclick="setAntwort(\''+artId+'\',\''+q.id+'\',\'Ja\')">Ja</button>'
+        + '<button class="' + (val==='Nein'?'on':'') + '" onclick="setAntwort(\''+artId+'\',\''+q.id+'\',\'Nein\')">Nein</button>'
+        + '<button class="' + (val==='Unbekannt'?'on':'') + '" onclick="setAntwort(\''+artId+'\',\''+q.id+'\',\'Unbekannt\')">Weiß nicht</button>'
         + '</div>';
     } else {
       html += '<input class="fragen-input" type="' + (q.type==='number'?'number':'text') + '" '
