@@ -628,7 +628,7 @@ function renderFQ(artId) {
         + 'value="'+esc(val)+'" '
         + 'data-aid="'+artId+'" data-qid="'+q.id+'" '
         + 'onblur="setFQBlur(this)" '
-        + 'oninput="updateFQProgress(''+artId+'')">';
+        + 'oninput="updateFQProgress(this.dataset.aid)">';
     }
     html += '</div>';
   });
