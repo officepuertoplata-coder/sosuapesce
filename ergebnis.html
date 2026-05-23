@@ -606,27 +606,43 @@ function renderFQ(artId) {
     + '<div class="fq-progress"><div class="fq-progress-bar" style="width:'+pct+'%"></div></div>';
 
   qs.forEach(function(q) {
-    html += '<div class="fq-item"><div class="fq-label">' + esc(q.label) + (q.important?'<span class="fq-important">&#9733;</span>':'') + '</div>';
+    var val = ans[q.id] || '';
+    var hasVal = val !== '';
+    html += '<div class="fq-item" style="position:relative;">'
+      + '<div class="fq-label">' + esc(q.label)
+      + (q.important ? '<span class="fq-important">&#9733;</span>' : '')
+      + (hasVal ? '<button data-aid="'+artId+'" data-qid="'+q.id+'" class="fq-clear-btn" title="Antwort löschen" style="margin-left:auto;background:none;border:none;color:#9ca3af;cursor:pointer;font-size:.8rem;padding:0 4px;">&#10005;</button>' : '')
+      + '</div>';
+
     if (q.type === 'yesno') {
       html += '<div class="fq-yesno">';
       ['Ja','Nein','Wei&#223; nicht'].forEach(function(v, vi) {
         var rawV = ['Ja','Nein','Unbekannt'][vi];
-        html += '<button data-aid="'+artId+'" data-qid="'+q.id+'" data-val="'+rawV+'" class="fq-yn-btn'+(ans[q.id]===rawV?' on':'')+'">'+v+'</button>';
+        html += '<button data-aid="'+artId+'" data-qid="'+q.id+'" data-val="'+rawV+'" class="fq-yn-btn'+(val===rawV?' on':'')+'">'+v+'</button>';
       });
       html += '</div>';
     } else {
-      html += '<input class="fq-input" type="'+(q.type==='number'?'number':'text')+'" placeholder="'+esc(q.placeholder||'')+'" value="'+esc(ans[q.id]||'')+'" data-aid="'+artId+'" data-qid="'+q.id+'" oninput="setFQInput(this)">';
+      // onblur statt oninput - verhindert Neu-Render beim Tippen
+      html += '<input class="fq-input" type="'+(q.type==='number'?'number':'text')+'" '
+        + 'placeholder="'+esc(q.placeholder||'')+'" '
+        + 'value="'+esc(val)+'" '
+        + 'data-aid="'+artId+'" data-qid="'+q.id+'" '
+        + 'onblur="setFQBlur(this)" '
+        + 'oninput="updateFQProgress(''+artId+'')">';
     }
     html += '</div>';
   });
 
-  html += '<button data-aid="'+artId+'" class="fq-optimize-btn fq-run-btn">&#9889; Bericht jetzt optimieren</button>';
+  html += '<button data-aid="'+artId+'" class="fq-optimize-btn fq-run-btn" style="margin-top:12px;">&#9889; Bericht jetzt optimieren</button>';
   html += '<button data-aid="'+artId+'" class="fq-close-btn" style="width:100%;padding:8px;background:none;border:none;color:#9ca3af;font-size:.75rem;cursor:pointer;margin-top:4px;">Schlie&#223;en</button>';
   html += '</div>';
   sec.innerHTML = html;
 
   sec.querySelectorAll('.fq-yn-btn').forEach(function(btn){
     btn.addEventListener('click', function(){ setFQ(this.dataset.aid, this.dataset.qid, this.dataset.val); });
+  });
+  sec.querySelectorAll('.fq-clear-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){ setFQ(this.dataset.aid, this.dataset.qid, ''); });
   });
   sec.querySelectorAll('.fq-run-btn').forEach(function(btn){
     btn.addEventListener('click', function(){ runStep2(this.dataset.aid); });
@@ -636,7 +652,26 @@ function renderFQ(artId) {
   });
 }
 
+function updateFQProgress(artId) {
+  // Aktuelle Werte aus DOM lesen und Fortschritt aktualisieren ohne Neu-Render
+  var sec = document.getElementById('fq-section-' + artId);
+  if (!sec || !_fqData[artId]) return;
+  var fd = _fqData[artId];
+  // Text-Inputs sofort in answers speichern
+  sec.querySelectorAll('.fq-input').forEach(function(inp){
+    fd.answers[inp.dataset.qid] = inp.value;
+  });
+  var answered = fd.questions.filter(function(q){ return fd.answers[q.id] && fd.answers[q.id] !== ''; }).length;
+  var pct = Math.round(answered / fd.questions.length * 100);
+  var bar = sec.querySelector('.fq-progress-bar');
+  if (bar) bar.style.width = pct + '%';
+  var title = sec.querySelector('.fragen-ergebnis-title');
+  if (title) title.textContent = '🎯 Bericht optimieren — ' + answered + '/' + fd.questions.length + ' Angaben';
+}
+
+
 function setFQInput(inp){ setFQ(inp.dataset.aid, inp.dataset.qid, inp.value); }
+function setFQBlur(inp){ setFQ(inp.dataset.aid, inp.dataset.qid, inp.value); }
 function setFQ(artId, qId, val) {
   if (!_fqData[artId]) return;
   _fqData[artId].answers[qId] = val;
