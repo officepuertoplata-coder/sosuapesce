@@ -645,8 +645,18 @@ tr:hover td{background:#f9fafb;}
               <option value="experte">🎯 Experte ×4 – Vollgutachten + LP</option>
             </select>
           </div>
-          <div><label style="font-size:.7rem;font-weight:800;color:var(--mu);display:block;margin-bottom:4px;">E-MAIL (Verkäufer)</label>
-            <input id="eb-seller-email" type="email" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:7px;font-size:.85rem;"></div>
+          <div style="grid-column:1/-1;"><label style="font-size:.7rem;font-weight:800;color:#9a3412;display:block;margin-bottom:4px;">E-MAIL VERKÄUFER + ESKALATION</label>
+            <input id="eb-seller-email" type="email" placeholder="verkauf@firma.at" style="width:100%;padding:8px 10px;border:1.5px solid #fb923c;border-radius:7px;font-size:.85rem;">
+            <div style="font-size:.68rem;color:#9a3412;margin-top:3px;">📧 An diese Adresse wird der Interessent weitergeleitet wenn der Bot keinen Deal erzielt.</div></div>
+          <div><label style="font-size:.7rem;font-weight:800;color:#9a3412;display:block;margin-bottom:4px;">TITEL ESKALATIONS-KONTAKT</label>
+            <select id="eb-escalation-title" style="width:100%;padding:8px 10px;border:1.5px solid #fb923c;border-radius:7px;font-size:.85rem;">
+              <option value="unseren Verkaufsexperten">Verkaufsexperte (Standard)</option>
+              <option value="unseren Verkaufsleiter">Verkaufsleiter</option>
+              <option value="unser Beratungsteam">Beratungsteam</option>
+              <option value="unseren Kundenberater">Kundenberater</option>
+            </select></div>
+          <div><label style="font-size:.7rem;font-weight:800;color:#9a3412;display:block;margin-bottom:4px;">ERREICHBARKEIT</label>
+            <input id="eb-escalation-availability" placeholder="z.B. Mo-Fr 9-17 Uhr" style="width:100%;padding:8px 10px;border:1.5px solid #fb923c;border-radius:7px;font-size:.85rem;"></div>
           <div><label style="font-size:.7rem;font-weight:800;color:var(--mu);display:block;margin-bottom:4px;">STRASSE + NR</label>
             <input id="eb-seller-address" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:7px;font-size:.85rem;"></div>
           <div><label style="font-size:.7rem;font-weight:800;color:var(--mu);display:block;margin-bottom:4px;">PLZ</label>
@@ -776,7 +786,7 @@ let currentFilter = 'all';
 
 function esc(s) { return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
 
-// ── ESKALATIONEN ─────────────────────────────────────────────────────────
+// ESKALATIONEN
 async function loadEscalations() {
   var wrap = document.getElementById('esc-table-wrap');
   if (!wrap) return;
@@ -1293,6 +1303,8 @@ function editBusinessDiscount(b) {
   var modeVal = b.upload_mode || 'sachbearbeiter';
   document.getElementById('eb-upload-mode').value = modeMap[modeVal] || modeVal;
   document.getElementById('eb-seller-email').value   = b.seller_email || '';
+  if(document.getElementById('eb-escalation-title')) document.getElementById('eb-escalation-title').value = b.escalation_title || 'unseren Verkaufsexperten';
+  if(document.getElementById('eb-escalation-availability')) document.getElementById('eb-escalation-availability').value = b.escalation_availability || '';
   document.getElementById('eb-seller-address').value = b.seller_address || '';
   document.getElementById('eb-seller-zip').value     = b.seller_zip || '';
   document.getElementById('eb-seller-city').value    = b.seller_city || '';
@@ -1324,7 +1336,7 @@ async function saveBusinessDiscount() {
   var sellerUid = document.getElementById('eb-seller-uid').value.trim()||null;
   document.getElementById('eb-err').textContent = '';
   try {
-    var r = await fetch(API + '/api/vk/admin/business-discounts/' + _editingBusinessId, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ company_name: company, phone, discount_percent: discount, valid_until: until, max_uses: maxUses, notes, sales_commission_percent: commission, wise_email: wiseEmail, landingpage_enabled: lpEnabled, seller_email: sellerEmail, seller_address: sellerAddr, seller_zip: sellerZip, seller_city: sellerCity, seller_uid: sellerUid }) });
+    var r = await fetch(API + '/api/vk/admin/business-discounts/' + _editingBusinessId, { method: 'PUT', headers: {'Content-Type':'application/json'}, body: JSON.stringify({ company_name: company, phone, discount_percent: discount, valid_until: until, max_uses: maxUses, notes, sales_commission_percent: commission, wise_email: wiseEmail, landingpage_enabled: lpEnabled, seller_email: sellerEmail, seller_address: sellerAddr, seller_zip: sellerZip, seller_city: sellerCity, seller_uid: sellerUid, escalation_title: (document.getElementById('eb-escalation-title')||{}).value||'unseren Verkaufsexperten', escalation_availability: (document.getElementById('eb-escalation-availability')||{}).value||'' }) });
     var d = await r.json();
     if (!d.success) { document.getElementById('eb-err').textContent = d.error; return; }
     showToast('✅ Gespeichert');
@@ -1333,7 +1345,7 @@ async function saveBusinessDiscount() {
   } catch(e) { document.getElementById('eb-err').textContent = e.message; }
 }
 
-// ── KI KONFIGURATION ─────────────────────────────────────────
+// -- KI KONFIGURATION -----------------------------------------
 var _aiConfig = [];
 var AI_DEFAULTS = [
   {id:'',task_key:'photo_grouping',         task_label:'Foto-Gruppierung',          sachbearbeiter_model:'claude-haiku-4-5', abteilungsleiter_model:'claude-haiku-4-5',  experte_model:'claude-sonnet-4-6'},
@@ -1409,7 +1421,7 @@ async function saveAiRow(taskKey, id) {
 }
 
 
-// ── SANDBOX SUB-TAB SWITCH ────────────────────────────────────
+// -- SANDBOX SUB-TAB SWITCH ------------------------------------
 function switchSandboxTab(tab) {
   document.getElementById('sandbox-bot-content').style.display = tab==='bot' ? 'block' : 'none';
   document.getElementById('sandbox-report-content').style.display = tab==='report' ? 'block' : 'none';
@@ -1429,7 +1441,7 @@ function switchSandboxTab(tab) {
   if (tab === 'training') initBotTraining();
 }
 
-// ── REPORT TEST ───────────────────────────────────────────────
+// -- REPORT TEST -----------------------------------------------
 var rtPhotos = [];
 
 function rtInit() {
@@ -1589,7 +1601,7 @@ async function rtAnalyze() {
 
 
 
-// ── LANDINGPAGES LIST ──────────────────────────────────────
+// -- LANDINGPAGES LIST --------------------------------------
 async function loadLPsList() {
   var container = document.getElementById('lps-list-content');
   if (!container) return;
@@ -1628,7 +1640,7 @@ async function loadLPsList() {
   }
 }
 
-// ── BOT TRAINING ─────────────────────────────────────────────
+// -- BOT TRAINING ---------------------------------------------
 var _botQAs = [];
 var _botFNs = []; // Feature → Nutzen pairs
 var _currentTrainingSlug = null;
@@ -1894,7 +1906,7 @@ function updatePromptPreview() {
 
 
 
-// ── VORLAGEN BIBLIOTHEK ───────────────────────────────────────
+// -- VORLAGEN BIBLIOTHEK ---------------------------------------
 var _templates = [];
 
 async function loadTemplatesList() {
@@ -2012,7 +2024,7 @@ async function deleteTemplate() {
 }
 
 
-// ── KI ASSISTENT ──────────────────────────────────────────────
+// -- KI ASSISTENT ----------------------------------------------
 var _kiResult = null;
 
 async function kiAnalyzeLP() {
@@ -2093,7 +2105,7 @@ function kiApply() {
 }
 
 
-// ── REFINE MODAL ─────────────────────────────────────────────
+// -- REFINE MODAL ---------------------------------------------
 var _refineFieldId = null;
 var _refineKey = null;
 var _refineResult = null;
@@ -2175,7 +2187,7 @@ function applyRefineModal() {
   showToast('✅ Übernommen!');
 }
 
-// ── KI LIST MODAL ─────────────────────────────────────────────
+// -- KI LIST MODAL ---------------------------------------------
 var _kiListType = null;
 var _kiListData = null;
 
