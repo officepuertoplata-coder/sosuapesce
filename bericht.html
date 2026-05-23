@@ -735,7 +735,7 @@ function renderDocs(artId) {
       + '<span class="doc-icon">' + icon + '</span>'
       + '<span class="doc-label">' + esc(d.label) + '</span>'
       + (d.public_url ? '<a href="' + d.public_url + '" target="_blank" class="doc-link">Öffnen</a>' : '')
-      + '<button class="doc-del" onclick="deleteDoc('' + d.id + '','' + artId + '')">✕</button>'
+      + '<button class="doc-del" data-did="'+d.id+'" data-aid="'+artId+'" onclick="deleteDoc(this.dataset.did,this.dataset.aid)">✕</button>'
       + '</div>';
   });
 
@@ -743,12 +743,12 @@ function renderDocs(artId) {
   html += '<div class="docs-add-row">'
     + '<input class="docs-add-input" id="doc-label-' + artId + '" placeholder="Bezeichnung (z.B. Wartungsbuch)">'
     + '<input class="docs-add-input" id="doc-url-' + artId + '" placeholder="https://...">'
-    + '<button class="docs-add-btn" onclick="addDocLink('' + artId + '')">+ Link</button>'
+    + '<button class="docs-add-btn" data-aid="'+artId+'" onclick="addDocLink(this.dataset.aid)">+ Link</button>'
     + '</div>'
     + '<div class="docs-add-row" style="margin-top:5px;">'
     + '<input class="docs-add-input" id="doc-pdf-label-' + artId + '" placeholder="Bezeichnung (z.B. Rechnung)">'
-    + '<button class="docs-pdf-btn" onclick="trigDocPDF('' + artId + '')">📄 PDF hochladen</button>'
-    + '<input type="file" id="doc-pdf-' + artId + '" accept=".pdf,.jpg,.jpeg,.png" style="display:none" onchange="uploadDocPDF('' + artId + '',this)">'
+    + '<button class="docs-pdf-btn" data-aid="'+artId+'" onclick="trigDocPDF(this.dataset.aid)">📄 PDF hochladen</button>'
+    + '<input type="file" id="doc-pdf-' + artId + '" accept=".pdf,.jpg,.jpeg,.png" style="display:none" data-aid="'+artId+'" onchange="uploadDocPDF(this.dataset.aid,this)">'
     + '</div>'
     + '</div>';
 
