@@ -101,6 +101,22 @@ header{background:var(--wa);color:#fff;padding:16px 20px;}
 #toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(80px);background:#1a1a1a;color:#fff;padding:10px 20px;border-radius:20px;font-size:.85rem;font-weight:700;transition:all .3s;opacity:0;z-index:999;}
 #toast.show{transform:translateX(-50%) translateY(0);opacity:1;}
 @media(max-width:480px){.price-grid{grid-template-columns:1fr 1fr;}}
+
+.fragen-opt-btn{display:inline-flex;align-items:center;gap:6px;padding:10px 18px;background:linear-gradient(135deg,#f0fdf4,#dcfce7);border:2px solid #25D366;color:#15803d;border-radius:10px;font-size:.82rem;font-weight:800;cursor:pointer;font-family:inherit;margin-top:10px;width:100%;}
+.fragen-ergebnis-card{background:#fff;border:2px solid #25D366;border-radius:12px;padding:14px;margin-top:10px;}
+.fragen-ergebnis-title{font-size:.82rem;font-weight:800;color:#15803d;margin-bottom:8px;}
+.fq-item{margin-bottom:10px;}
+.fq-label{font-size:.75rem;font-weight:700;color:#374151;margin-bottom:4px;display:flex;gap:5px;align-items:center;}
+.fq-important{background:#fef9c3;color:#92400e;font-size:.62rem;font-weight:800;padding:1px 5px;border-radius:8px;}
+.fq-input{width:100%;padding:8px 10px;border:1.5px solid #e5e7eb;border-radius:7px;font-size:.82rem;font-family:inherit;box-sizing:border-box;}
+.fq-input:focus{border-color:#25D366;outline:none;}
+.fq-yesno{display:flex;gap:6px;}
+.fq-yesno button{flex:1;padding:7px;border-radius:7px;font-size:.78rem;font-weight:700;cursor:pointer;font-family:inherit;border:1.5px solid #e5e7eb;background:#fff;}
+.fq-yesno button.on{border-color:#25D366;background:#f0fdf4;color:#15803d;}
+.fq-optimize-btn{width:100%;padding:12px;background:linear-gradient(135deg,#1b4332,#25D366);color:#fff;border:none;border-radius:10px;font-size:.88rem;font-weight:800;cursor:pointer;font-family:inherit;margin-top:8px;}
+.fq-progress{height:5px;background:#e5e7eb;border-radius:3px;margin-bottom:10px;overflow:hidden;}
+.fq-progress-bar{height:100%;background:#25D366;border-radius:3px;transition:width .3s;}
+
 </style>
 </head>
 <body>
@@ -467,12 +483,20 @@ function render(data){
       if(an.keywords&&an.keywords.length){var allKwId=storeText(an.keywords.join(', '));html+='<div class="section"><div class="section-title">Keywords / Tags</div><div class="keywords">';an.keywords.forEach(function(k){var kid=storeText(k);html+='<span class="keyword" data-cid="'+kid+'">'+esc(k)+'</span>';});html+='</div><button class="copy-all-btn" data-cid="'+allKwId+'" style="margin-top:8px;">Alle Keywords kopieren</button></div>';}
       // Marktvergleich
       if(an.market_comparison){var mc=an.market_comparison;html+='<div class="section"><div class="section-title">Marktvergleich'+(mc.platform?' – '+esc(mc.platform):'')+'</div>';if(mc.found&&mc.listings_count>0){html+='<div class="market-box"><div class="market-grid"><div class="market-stat"><div class="market-stat-val">'+esc(String(mc.price_range_min||0))+'</div><div class="market-stat-lbl">Niedrigster Preis</div></div><div class="market-stat"><div class="market-stat-val">'+esc(String(mc.price_avg||0))+'</div><div class="market-stat-lbl">Durchschnitt</div></div><div class="market-stat"><div class="market-stat-val">'+esc(String(mc.price_range_max||0))+'</div><div class="market-stat-lbl">Höchster Preis</div></div></div><div style="font-size:.78rem;color:var(--mu);margin-top:6px;">'+mc.listings_count+' Angebote gefunden</div>';if(mc.assessment)html+='<div class="market-assessment">'+esc(mc.assessment)+'</div>';html+='</div>';}else{html+='<div class="market-box not-found"><div class="market-note">'+esc(mc.note||'Keine Angebote gefunden.')+'</div></div>';}html+='</div>';}
-      // Authentizität
-      html += buildAuthSection(an);
+      // Authentizität NUR für Luxuskategorien
+      var _authCats = ['luxury_watch','luxury_bag','jewelry','art'];
+      if (_authCats.indexOf(a.article_category || '') !== -1) {
+        html += buildAuthSection(an);
+      }
       // Zustand
       if(an.condition)html+='<div class="section"><div class="section-title">Zustand</div>'+copyField(an.condition)+'</div>';
       // Tipps
       if(an.tips&&an.tips.length){html+='<div class="section"><div class="section-title">Verkaufstipps</div><div class="tip-list">';an.tips.forEach(function(t){html+='<div class="tip"><span>→</span><span>'+esc(t)+'</span></div>';});html+='</div></div>';}
+
+      // ── FRAGEKATALOG OPTIMIERUNG ──────────────────────────────────────────
+      html += '<div id="fq-section-' + a.id + '">';
+      html += '<button class="fragen-opt-btn" onclick="initFragen(\''+a.id+'\')">🎯 Bericht mit eigenen Angaben optimieren — mehr Angaben = besserer Preis</button>';
+      html += '</div>';
 
       // ── EXPERTE Sektionen (erscheinen automatisch wenn Felder da sind) ──
       html += buildPlatformsSection(an);
@@ -548,6 +572,84 @@ async function reanalyzeArticle(articleId) {
     },3000);
   }catch(e){if(btn){btn.disabled=false;btn.textContent='🔄 Neu analysieren mit diesen Infos';}showToast('❌ Fehler: '+e.message);}
 }
+
+// ── FRAGEKATALOG IN ERGEBNIS ─────────────────────────────────────────────
+var _fqData = {};
+
+async function initFragen(artId) {
+  var sec = document.getElementById('fq-section-' + artId);
+  if (!sec) return;
+  sec.innerHTML = '<div style="text-align:center;padding:16px;color:#6b7280;font-size:.82rem;">⏳ Fragen werden geladen...</div>';
+  try {
+    var r = await fetch(API + '/api/vk/article/' + artId + '/questions');
+    var d = await r.json();
+    if (!d.questions || !d.questions.length) {
+      sec.innerHTML = '<div style="color:#9ca3af;font-size:.82rem;padding:10px;">Keine Fragen verfügbar.</div>';
+      return;
+    }
+    _fqData[artId] = { questions: d.questions, answers: {} };
+    renderFQ(artId);
+  } catch(e) { sec.innerHTML = '<div style="color:#ef4444;font-size:.82rem;">Fehler: ' + e.message + '</div>'; }
+}
+
+function renderFQ(artId) {
+  var sec = document.getElementById('fq-section-' + artId);
+  if (!sec) return;
+  var fd = _fqData[artId];
+  var qs = fd.questions;
+  var ans = fd.answers;
+  var answered = qs.filter(function(q){return ans[q.id]&&ans[q.id]!=='';}).length;
+  var pct = Math.round(answered/qs.length*100);
+
+  var html = '<div class="fragen-ergebnis-card">'
+    + '<div class="fragen-ergebnis-title">🎯 Bericht optimieren — ' + answered + '/' + qs.length + ' Angaben</div>'
+    + '<div class="fq-progress"><div class="fq-progress-bar" style="width:'+pct+'%"></div></div>';
+
+  qs.forEach(function(q) {
+    html += '<div class="fq-item"><div class="fq-label">' + esc(q.label) + (q.important?'<span class="fq-important">★</span>':'') + '</div>';
+    if (q.type === 'yesno') {
+      html += '<div class="fq-yesno">'
+        + ['Ja','Nein','Weiß nicht'].map(function(v){
+            return '<button class="'+(ans[q.id]===v?'on':'')+'" onclick="setFQ(''+artId+'',''+q.id+'',''+v+'')">'+v+'</button>';
+          }).join('') + '</div>';
+    } else {
+      html += '<input class="fq-input" type="'+(q.type==='number'?'number':'text')+'" placeholder="'+esc(q.placeholder||'')+'" value="'+esc(ans[q.id]||'')+'" oninput="setFQ(''+artId+'',''+q.id+'',this.value)">';
+    }
+    html += '</div>';
+  });
+
+  html += '<button class="fq-optimize-btn" onclick="runStep2(''+artId+'')">⚡ Bericht jetzt optimieren</button>';
+  html += '<button style="width:100%;padding:8px;background:none;border:none;color:#9ca3af;font-size:.75rem;cursor:pointer;margin-top:4px;" onclick="document.getElementById('fq-section-'+''+artId+'').innerHTML=''">Schließen</button>';
+  html += '</div>';
+  sec.innerHTML = html;
+}
+
+function setFQ(artId, qId, val) {
+  if (!_fqData[artId]) return;
+  _fqData[artId].answers[qId] = val;
+  renderFQ(artId);
+}
+
+async function runStep2(artId) {
+  var fd = _fqData[artId];
+  if (!fd) return;
+  var btn = document.querySelector('#fq-section-' + artId + ' .fq-optimize-btn');
+  if (btn) { btn.disabled=true; btn.textContent='⏳ Wird optimiert...'; }
+  try {
+    await fetch(API + '/api/vk/article/' + artId + '/answers', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({answers: fd.answers})
+    });
+    var r = await fetch(API + '/api/vk/article/' + artId + '/analyze-step2', {method:'POST'});
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error||'Fehler');
+    location.reload();
+  } catch(e) {
+    if(btn){btn.disabled=false;btn.textContent='⚡ Bericht jetzt optimieren';}
+    alert('Fehler: ' + e.message);
+  }
+}
+
 </script>
 </body>
 </html>
