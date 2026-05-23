@@ -1073,7 +1073,12 @@ async function sendSandboxMsg() {
     else { appendSandboxMsg(reply, 'bot'); }
     var mName = data.model || '';
     var modelBadge = mName.includes('opus') ? '🔮 Opus (Preisverhandlung)' : mName.includes('sonnet') ? '⚡ Sonnet (Verhandlung)' : '⚡ Haiku (Produktfrage)';
-    chat.innerHTML += '<div style="text-align:center;font-size:.68rem;color:var(--mu);margin-top:-4px;">' + modelBadge + '</div>';
+    // VK-Modus aus LP ai_mode ableiten
+    var lpMode = (_sandboxLPs && _sandboxLPs.find ? (_sandboxLPs.find(function(l){ return l.slug === document.getElementById('sandbox-lp-select')?.value; }) || {}) : {});
+    var vkMode = lpMode.ai_mode || 'sachbearbeiter';
+    var vkModeLabel = { sachbearbeiter: '👤 Sachbearbeiter', abteilungsleiter: '📊 Abteilungsleiter', experte: '🎯 Experte' }[vkMode] || vkMode;
+    var vkModeColor = { sachbearbeiter: '#6b7280', abteilungsleiter: '#2563eb', experte: '#7c3aed' }[vkMode] || '#6b7280';
+    chat.innerHTML += '<div style="text-align:center;font-size:.68rem;color:var(--mu);margin-top:-4px;">' + modelBadge + ' &nbsp;·&nbsp; <span style="color:' + vkModeColor + ';font-weight:700;">' + vkModeLabel + '</span></div>';
   } catch(e) { document.getElementById(typingId)?.remove(); appendSandboxMsg('Fehler: ' + e.message, 'error'); }
 }
 
