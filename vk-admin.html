@@ -813,7 +813,7 @@ async function loadEscalations() {
         + '<td style="padding:12px 8px;">' + icon + ' <strong>' + esc(e.buyer_contact) + '</strong><br><span style="font-size:.72rem;color:#9ca3af;">via ' + esc(e.buyer_contact_type) + '</span></td>'
         + '<td style="padding:12px 8px;">' + esc(e.buyer_availability||'-') + '</td>'
         + '<td style="padding:12px 8px;color:#9ca3af;white-space:nowrap;">' + d + '</td>'
-        + '<td style="padding:12px 8px;"><select onchange="updateEscStatus(''+e.id+'',this.value)" style="padding:5px 8px;border:1.5px solid #e5e7eb;border-radius:6px;font-size:.75rem;font-family:inherit;background:'+sColors[e.status||'new']+';cursor:pointer;">'
+        + '<td style="padding:12px 8px;"><select data-esc-id="'+e.id+'" onchange="updateEscStatus(this.dataset.escId,this.value)" style="padding:5px 8px;border:1.5px solid #e5e7eb;border-radius:6px;font-size:.75rem;font-family:inherit;background:'+sColors[e.status||'new']+';cursor:pointer;">'
         + ['new','contacted','done','closed'].map(function(s){return '<option value="'+s+'"'+(e.status===s?' selected':'')+'>'+sLabels[s]+'</option>';}).join('')
         + '</select></td></tr>';
     });
