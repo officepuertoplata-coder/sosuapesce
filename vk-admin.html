@@ -1069,8 +1069,15 @@ async function sendSandboxMsg() {
     sandboxMessages.push({ role: 'assistant', content: reply });
     var typingDelay = Math.min(4000, Math.max(1000, reply.length * 40));
     await new Promise(function(r) { setTimeout(r, typingDelay); });
-    if (data.payment_link) { appendSandboxMsg(reply.replace(/ZAHLUNG_LINK:\d+(\.\d+)?/, '').trim(), 'bot'); appendSandboxMsg('EINIGUNG – Bot würde Payment Link senden: EUR ' + data.payment_link.amount.toFixed(2), 'system'); }
-    else { appendSandboxMsg(reply, 'bot'); }
+    if (data.payment_link) {
+      appendSandboxMsg(reply.replace(/ZAHLUNG_LINK:\d+(\.\d+)?/, '').trim(), 'bot');
+      appendSandboxMsg('✅ EINIGUNG – Bot würde Payment Link senden: EUR ' + data.payment_link.amount.toFixed(2), 'system');
+    } else if (data.vk_leiter) {
+      appendSandboxMsg(reply.replace(/VERKAUFSLEITER_ANFRAGE:[^\n]+/, '').trim(), 'bot');
+      appendSandboxMsg('📞 VERKAUFSLEITER – Bot würde Anfrage weiterleiten an: ' + data.vk_leiter.email + ' | Termin: ' + data.vk_leiter.zeitpunkt, 'system');
+    } else {
+      appendSandboxMsg(reply, 'bot');
+    }
     var mName = data.model || '';
     var modelBadge = mName.includes('opus') ? '🔮 Opus (Preisverhandlung)' : mName.includes('sonnet') ? '⚡ Sonnet (Verhandlung)' : '⚡ Haiku (Produktfrage)';
     // VK-Modus aus LP ai_mode ableiten
