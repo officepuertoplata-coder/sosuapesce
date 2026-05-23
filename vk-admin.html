@@ -444,6 +444,21 @@ tr:hover td{background:#f9fafb;}
             <div id="tr-fomo-list"><div style="font-size:.8rem;color:#9ca3af;text-align:center;padding:10px;">Noch keine FOMO Argumente</div></div>
           </div><button class="refine-pill" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 14px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;" onclick="openRefineModal('tr-persona','persona','Zielgruppe')">✨ Mit KI verfeinern</button></div>
 
+        <!-- ── EXIT-STRATEGIE ── -->
+        <div style="background:#fff7ed;border:1.5px solid #fb923c;border-radius:10px;padding:16px;margin-bottom:12px;">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+            <div>
+              <div style="font-weight:800;font-size:.85rem;color:#9a3412;margin-bottom:2px;">🚪 Exit-Strategie</div>
+              <div style="font-size:.72rem;color:#c2410c;">Argumente wenn Käufer unter Mindestpreis bleibt → Weiterleitung an Verkaufsleiter.</div>
+            </div>
+            <button onclick="addExitArg()" style="padding:5px 14px;background:#ea580c;border:none;color:#fff;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;">+ Argument</button>
+          </div>
+          <div style="font-size:.72rem;color:#9a3412;background:#ffedd5;border-radius:6px;padding:8px 10px;margin-bottom:10px;">
+            💡 Der Bot setzt diese Argumente ein bevor er an den Verkaufsleiter übergibt. Reihenfolge = Priorität.
+          </div>
+          <div id="tr-exit-args"><div style="font-size:.8rem;color:#9ca3af;text-align:center;padding:10px;">Noch keine Exit-Argumente</div></div>
+        </div>
+
         <!-- ── HINWEISE ── -->
         <div style="background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:10px;padding:16px;margin-bottom:12px;"><div style="font-weight:800;font-size:.85rem;margin-bottom:12px;color:#1a1a1a;">📝 Sonstige Hinweise</div><label style="font-size:.72rem;font-weight:700;color:#6b7280;display:block;margin-bottom:5px;text-transform:uppercase;letter-spacing:.04em;">Wichtige Infos für den Bot</label><textarea id="tr-notes" rows="2" placeholder="z.B. Bitte vor Besuch per WhatsApp ankündigen. Keine Barzahlung unter €500." style="width:100%;padding:9px 12px;border:1.5px solid #e5e7eb;border-radius:8px;font-size:.85rem;font-family:inherit;box-sizing:border-box;background:#fff;color:#1a1a1a;resize:none;"></textarea><button class="refine-pill" style="display:inline-flex;align-items:center;gap:5px;margin-top:6px;padding:5px 14px;background:#dcfce7;border:1.5px solid #16a34a;color:#14532d;border-radius:20px;font-size:.73rem;font-weight:700;cursor:pointer;font-family:inherit;" onclick="openRefineModal('tr-notes','notes','Hinweise')">✨ Mit KI verfeinern</button></div>
 
@@ -1629,11 +1644,15 @@ async function loadBotConfig() {
     renderValues();
     _botFOMOs = cfg.fomo_list || [];
     renderFOMOs();
+    _botExitArgs = cfg.exit_strategy_args || [];
+    renderExitArgs();
     _botQAs = cfg.qa_pairs || [];
     renderQAs();
     updatePromptPreview();
   } catch(e) {
     _botQAs = [];
+    _botExitArgs = [];
+    renderExitArgs();
     renderQAs();
   }
 }
@@ -1662,7 +1681,8 @@ function getBotConfigFromForm() {
     feature_benefits: _botFNs.filter(function(fn) { return fn.feature && fn.benefit; }),
     qa_pairs: _botQAs.filter(function(qa) { return qa.q && qa.a; }),
     product_values: _botValues.filter(function(v) { return v.label && v.meaning; }),
-    fomo_list: _botFOMOs.filter(function(f) { return f.argument; })
+    fomo_list: _botFOMOs.filter(function(f) { return f.argument; }),
+    exit_strategy_args: _botExitArgs.filter(function(a) { return a.argument; })
   };
 }
 
@@ -2012,6 +2032,7 @@ function kiApply() {
   if (d.fomo_list && d.fomo_list.length) {
     _botFOMOs = d.fomo_list;
     renderFOMOs();
+    if (d.exit_strategy_args) { _botExitArgs = d.exit_strategy_args; renderExitArgs(); }
   }
   document.getElementById('ki-preview').style.display = 'none';
   document.getElementById('ki-status').textContent = '✅ Felder befüllt — jetzt speichern!';
@@ -2187,6 +2208,31 @@ async function runKiList() {
 
 var _botValues = [];
 var _botFOMOs  = [];
+var _botExitArgs = [];
+
+function addExitArg() {
+  _botExitArgs.push({ label: '', argument: '' });
+  renderExitArgs();
+}
+function removeExitArg(i) {
+  _botExitArgs.splice(i, 1);
+  renderExitArgs();
+}
+function renderExitArgs() {
+  var el = document.getElementById('tr-exit-args');
+  if (!el) return;
+  if (!_botExitArgs.length) {
+    el.innerHTML = '<div style="font-size:.8rem;color:#9ca3af;text-align:center;padding:10px;">Noch keine Exit-Argumente</div>';
+    return;
+  }
+  el.innerHTML = _botExitArgs.map(function(a, i) {
+    return '<div style="display:flex;gap:6px;margin-bottom:6px;align-items:flex-start;">'
+      + '<input value="' + esc(a.label) + '" placeholder="Bezeichnung (z.B. Provenienz)" oninput="_botExitArgs[' + i + '].label=this.value" style="width:140px;flex-shrink:0;padding:6px 10px;border:1.5px solid #fed7aa;border-radius:6px;font-size:.78rem;font-family:inherit;background:#fff;color:#1a1a1a;">'
+      + '<input value="' + esc(a.argument) + '" placeholder="z.B. Diese Dokumentation ist bei günstigeren Angeboten oft nicht lückenlos..." oninput="_botExitArgs[' + i + '].argument=this.value" style="flex:1;padding:6px 10px;border:1.5px solid #fb923c;border-radius:6px;font-size:.78rem;font-family:inherit;background:#fff7ed;color:#1a1a1a;">'
+      + '<button onclick="removeExitArg(' + i + ')" style="flex-shrink:0;padding:4px 7px;background:#fef2f2;border:1px solid #fecaca;color:#dc2626;border-radius:6px;font-size:.75rem;cursor:pointer;">✕</button>'
+      + '</div>';
+  }).join('');
+}
 
 function addValue() { _botValues.unshift({label:'',meaning:''}); renderValues(); }
 function removeValue(i) { _botValues.splice(i,1); renderValues(); }
