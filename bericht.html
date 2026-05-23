@@ -654,7 +654,7 @@ function renderFragen(artId) {
       html += '<input class="fragen-input" type="'+(q.type==='number'?'number':'text')+'" '
         + 'placeholder="'+esc(q.placeholder||'')+'" value="'+esc(val)+'" '
         + 'data-aid="'+artId+'" data-qid="'+q.id+'" '
-        + 'onblur="setAntwortBlur(this)" oninput="updateFragenProgress(''+artId+'')">';
+        + 'onblur="setAntwortBlur(this)" oninput="updateFragenProgress(this.dataset.aid)">';
     }
     html += '</div>';
   });
