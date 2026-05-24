@@ -587,7 +587,8 @@ async function initFragen(artId) {
       sec.innerHTML = '<div style="color:#9ca3af;font-size:.82rem;padding:10px;">Keine Fragen verfügbar.</div>';
       return;
     }
-    _fqData[artId] = { questions: d.questions, answers: {} };
+    // Gespeicherte Antworten laden (aus vorherigem Aufruf)
+    _fqData[artId] = { questions: d.questions, answers: d.answers || {} };
     renderFQ(artId);
   } catch(e) { sec.innerHTML = '<div style="color:#ef4444;font-size:.82rem;">Fehler: ' + e.message + '</div>'; }
 }
