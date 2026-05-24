@@ -353,7 +353,16 @@ function openLPModal(articleId){
     h+='<label class="lp-check-row" style="background:#f0fdf4;border:1.5px solid #86efac;"><input type="checkbox" id="lp-badge" style="accent-color:#25D366;width:16px;height:16px;"><div><span style="font-weight:700;color:#15803d;">Score-Badge anzeigen ('+authScore+'/100)</span><div style="font-size:.72rem;color:#6b7280;margin-top:3px;">KI-generiert · Prüfung sichtbarer Merkmale · keine physische Prüfung</div></div></label>';
   }
   h+='<label class="lp-modal-label">🤖 Verkaufsberater aktivieren</label>';
-  h+='<label class="lp-check-row" style="background:#f0fdf4;border:1.5px solid #86efac;"><input type="checkbox" id="lp-bot" '+(d.hasBot?'checked':'')+' style="accent-color:#25D366;width:16px;height:16px;"><div><span style="font-weight:700;color:#15803d;">KI-Berater einschalten</span><div style="font-size:.72rem;color:#6b7280;margin-top:3px;">Führt automatisch Verkaufsgespräche per WhatsApp</div></div></label>';
+  // DNA Status ermitteln
+  var _lps = a.vk_landingpages || [];
+  var _activeLp = _lps.find(function(l){ return l.status==='active'; }) || null;
+  var _hasDna = _activeLp && _activeLp.bot_config && _activeLp.bot_config.product_story;
+  var _dnaStatus = _hasDna
+    ? '<span style="color:#15803d;font-size:.7rem;">✅ DNA vorhanden</span>'
+    : (a.analysis && a.analysis.title_short
+        ? '<span style="color:#d97706;font-size:.7rem;">⏳ Wird nach Aktivierung generiert</span>'
+        : '<span style="color:#9ca3af;font-size:.7rem;">⚠️ Erst Analyse durchführen</span>');
+  h+='<label class="lp-check-row" style="background:#f0fdf4;border:1.5px solid #86efac;"><input type="checkbox" id="lp-bot" '+(d.hasBot?'checked':'')+' style="accent-color:#25D366;width:16px;height:16px;"><div><span style="font-weight:700;color:#15803d;">KI-Berater einschalten</span> '+_dnaStatus+'<div style="font-size:.72rem;color:#6b7280;margin-top:3px;">Führt automatisch Verkaufsgespräche per WhatsApp</div></div></label>';
   h+='<div style="margin-top:10px;padding:12px;background:#f9fafb;border:1.5px solid #e5e7eb;border-radius:9px;"><div style="font-size:.72rem;font-weight:800;color:#374151;text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px;">🎯 Ziel des Bots</div>';
   h+='<div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">';
   var _goals=[["direktkauf","💳 Direktkauf","Zahlungslink senden"],["kontakt","📞 Rückruf","Telefontermin vereinbaren"],["besichtigung","📍 Besichtigung","Vor-Ort-Termin vereinbaren"],["angebot","📋 Angebot / Tausch","Infos sammeln, weiterleiten"],["leasing","💶 Leasing","Finanzierung + Beratung"]];
