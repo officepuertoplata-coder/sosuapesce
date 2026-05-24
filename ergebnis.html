@@ -116,6 +116,12 @@ header{background:var(--wa);color:#fff;padding:16px 20px;}
 .fq-optimize-btn{width:100%;padding:12px;background:linear-gradient(135deg,#1b4332,#25D366);color:#fff;border:none;border-radius:10px;font-size:.88rem;font-weight:800;cursor:pointer;font-family:inherit;margin-top:8px;}
 .fq-progress{height:5px;background:#e5e7eb;border-radius:3px;margin-bottom:10px;overflow:hidden;}
 .fq-progress-bar{height:100%;background:#25D366;border-radius:3px;transition:width .3s;}
+.fq-kv-row{display:flex;gap:6px;margin-bottom:6px;align-items:center;}
+.fq-kv-label{flex:0 0 140px;padding:7px 10px;border:1.5px solid #e5e7eb;border-radius:7px;font-size:.78rem;font-family:inherit;}
+.fq-kv-value{flex:1;padding:7px 10px;border:1.5px solid #e5e7eb;border-radius:7px;font-size:.78rem;font-family:inherit;}
+.fq-kv-del{background:none;border:none;color:#9ca3af;cursor:pointer;font-size:.9rem;padding:0 4px;flex-shrink:0;}
+.fq-add-kv{display:flex;align-items:center;gap:5px;padding:6px 12px;background:#f9fafb;border:1.5px dashed #d1d5db;border-radius:7px;font-size:.75rem;font-weight:700;color:#6b7280;cursor:pointer;font-family:inherit;width:100%;justify-content:center;margin-top:4px;}
+.fq-add-kv:hover{background:#f3f4f6;border-color:#9ca3af;}
 
 
 .docs-box{background:#f0f9ff;border:1.5px solid #bfdbfe;border-radius:12px;padding:14px;margin-top:10px;}
@@ -671,6 +677,26 @@ function renderFQ(artId) {
     html += '</div>';
   });
 
+  // Freie Key-Value Paare
+  var kvs = _fqKV[artId] || [];
+  html += '<div style="margin-top:12px;border-top:1px solid #e5e7eb;padding-top:10px;">';
+  html += '<div class="fq-label" style="margin-bottom:6px;">📝 Zusätzliche Angaben <span style="font-size:.68rem;color:#9ca3af;font-weight:500;">(z.B. Schaltgetriebe: 6-Gang)</span></div>';
+  kvs.forEach(function(kv, i) {
+    html += '<div class="fq-kv-row">'
+      + '<input class="fq-kv-label" placeholder="Bezeichnung" value="'+esc(kv.k||'')+'" data-aid="'+artId+'" data-idx="'+i+'" data-field="k" onblur="setKV(this)">'
+      + '<input class="fq-kv-value" placeholder="Wert" value="'+esc(kv.v||'')+'" data-aid="'+artId+'" data-idx="'+i+'" data-field="v" onblur="setKV(this)">'
+      + '<button class="fq-kv-del" data-aid="'+artId+'" data-idx="'+i+'" onclick="delKV(this.dataset.aid, parseInt(this.dataset.idx))">✕</button>'
+      + '</div>';
+  });
+  html += '<button class="fq-add-kv" data-aid="'+artId+'" onclick="addKV(this.dataset.aid)">+ Angabe hinzufügen</button>';
+
+  // Freitextfeld (einmaliges Sonstige-Feld)
+  var sonstige = (_fqData[artId] && _fqData[artId].answers && _fqData[artId].answers['q_sonstige']) || '';
+  html += '<div style="margin-top:10px;">';
+  html += '<div class="fq-label" style="margin-bottom:5px;">💬 Korrekturen / Sonstiges</div>';
+  html += '<textarea class="fq-input" data-aid="'+artId+'" data-qid="q_sonstige" onblur="setFQInput(this)" style="width:100%;height:70px;resize:vertical;padding:8px;font-family:inherit;font-size:.78rem;border:1.5px solid #e5e7eb;border-radius:7px;" placeholder="z.B. Fahrzeug hat kein Schiebedach, Farbe ist Meteorgrau metallic...">'+esc(sonstige)+'</textarea>';
+  html += '</div></div>';
+
   html += '<button data-aid="'+artId+'" class="fq-optimize-btn fq-run-btn" style="margin-top:12px;">&#9889; Bericht jetzt optimieren</button>';
   html += '<button data-aid="'+artId+'" class="fq-close-btn" style="width:100%;padding:8px;background:none;border:none;color:#9ca3af;font-size:.75rem;cursor:pointer;margin-top:4px;">Schlie&#223;en</button>';
   html += '</div>';
@@ -710,6 +736,34 @@ function updateFQProgress(artId) {
 
 function setFQInput(inp){ setFQ(inp.dataset.aid, inp.dataset.qid, inp.value); }
 function setFQBlur(inp){ setFQ(inp.dataset.aid, inp.dataset.qid, inp.value); }
+
+// ── FREIE KEY-VALUE PAARE ─────────────────────────────────────────────────
+var _fqKV = {}; // artId → [{k,v}]
+
+function addKV(artId) {
+  if (!_fqKV[artId]) _fqKV[artId] = [];
+  _fqKV[artId].push({k:'', v:''});
+  renderFQ(artId);
+  // Fokus auf neues Label-Feld
+  setTimeout(function(){
+    var rows = document.querySelectorAll('#fq-section-'+artId+' .fq-kv-label');
+    if (rows.length) rows[rows.length-1].focus();
+  }, 50);
+}
+
+function delKV(artId, idx) {
+  if (!_fqKV[artId]) return;
+  _fqKV[artId].splice(idx, 1);
+  renderFQ(artId);
+}
+
+function setKV(inp) {
+  var artId = inp.dataset.aid;
+  var idx = parseInt(inp.dataset.idx);
+  var field = inp.dataset.field;
+  if (!_fqKV[artId] || !_fqKV[artId][idx]) return;
+  _fqKV[artId][idx][field] = inp.value;
+}
 function setFQ(artId, qId, val) {
   if (!_fqData[artId]) return;
   _fqData[artId].answers[qId] = val;
@@ -722,9 +776,16 @@ async function runStep2(artId) {
   var btn = document.querySelector('#fq-section-' + artId + ' .fq-optimize-btn');
   if (btn) { btn.disabled=true; btn.textContent='⏳ Wird optimiert...'; }
   try {
+    // KV-Paare als Antworten kodieren
+    var allAnswers = Object.assign({}, fd.answers);
+    var kvs = _fqKV[artId] || [];
+    var kvFilled = kvs.filter(function(kv){ return kv.k && kv.v; });
+    if (kvFilled.length) {
+      allAnswers['q_extra'] = kvFilled.map(function(kv){ return kv.k + ': ' + kv.v; }).join(', ');
+    }
     await fetch(API + '/api/vk/article/' + artId + '/answers', {
       method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({answers: fd.answers})
+      body: JSON.stringify({answers: allAnswers})
     });
     var r = await fetch(API + '/api/vk/article/' + artId + '/analyze-step2', {method:'POST'});
     var d = await r.json();
