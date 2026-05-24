@@ -520,6 +520,13 @@ async function handleBulk(files){
   await uploadPhotos(arts[0].id,files);
 }
 async function uploadPhotos(artId,files){
+  // AVIF herausfiltern
+  var avifFiles = files.filter(f=>f.name.toLowerCase().endsWith('.avif')||f.type.includes('avif'));
+  if(avifFiles.length){
+    alert('⚠️ '+avifFiles.length+' Foto(s) im AVIF-Format können nicht analysiert werden.\nBitte JPG oder PNG verwenden. Windows: Rechtsklick → Konvertieren → JPEG.');
+    files = files.filter(f=>!f.name.toLowerCase().endsWith('.avif')&&!f.type.includes('avif'));
+    if(!files.length) return;
+  }
   toast('&#8987; '+files.length+' Fotos werden hochgeladen...');
   for(var i=0;i<files.length;i++){
     try{
