@@ -614,7 +614,8 @@ async function loadFragen(artId) {
     var r = await fetch(API + '/api/vk/article/' + artId + '/questions');
     var d = await r.json();
     if (!d.questions || !d.questions.length) return;
-    _fragenData[artId] = { questions: d.questions, answers: {} };
+    // Gespeicherte Antworten aus vorherigem Aufruf laden
+    _fragenData[artId] = { questions: d.questions, answers: d.answers || {} };
     renderFragen(artId);
   } catch(e) { console.error('loadFragen:', e); }
 }
