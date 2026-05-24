@@ -117,6 +117,28 @@ header{background:var(--wa);color:#fff;padding:16px 20px;}
 .fq-progress{height:5px;background:#e5e7eb;border-radius:3px;margin-bottom:10px;overflow:hidden;}
 .fq-progress-bar{height:100%;background:#25D366;border-radius:3px;transition:width .3s;}
 
+
+.docs-box{background:#f0f9ff;border:1.5px solid #bfdbfe;border-radius:12px;padding:14px;margin-top:10px;}
+.docs-box-title{font-size:.75rem;font-weight:800;color:#1d4ed8;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.doc-row{display:flex;align-items:center;gap:8px;padding:7px 8px;background:#fff;border:1px solid #dbeafe;border-radius:7px;margin-bottom:5px;font-size:.78rem;}
+.doc-row-label{flex:1;font-weight:600;color:#1e40af;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.doc-row-del{background:none;border:none;color:#ef4444;cursor:pointer;font-size:.85rem;padding:0 4px;flex-shrink:0;}
+.docs-add-row{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap;}
+.docs-inp{flex:1;min-width:100px;padding:7px 10px;border:1.5px solid #bfdbfe;border-radius:7px;font-size:.78rem;font-family:inherit;background:#fff;}
+.docs-btn-blue{padding:7px 12px;background:#1d4ed8;color:#fff;border:none;border-radius:7px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.docs-btn-light{padding:7px 12px;background:#f0f9ff;border:1.5px solid #bfdbfe;color:#1d4ed8;border-radius:7px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+
+
+.docs-section{background:#f0f9ff;border:1.5px solid #bfdbfe;border-radius:12px;padding:14px;margin-top:12px;}
+.docs-title{font-size:.78rem;font-weight:800;color:#1d4ed8;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.doc-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border:1px solid #dbeafe;border-radius:8px;margin-bottom:6px;font-size:.8rem;}
+.doc-label{flex:1;font-weight:600;color:#1e40af;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.doc-del{background:none;border:none;color:#ef4444;cursor:pointer;font-size:.85rem;padding:0 4px;flex-shrink:0;}
+.docs-row{display:flex;gap:6px;margin-top:8px;}
+.docs-inp{flex:1;padding:7px 10px;border:1.5px solid #bfdbfe;border-radius:7px;font-size:.78rem;font-family:inherit;}
+.docs-btn{padding:7px 12px;background:#1d4ed8;color:#fff;border:none;border-radius:7px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.docs-pdf-btn{padding:7px 12px;background:#f0f9ff;border:1.5px solid #bfdbfe;color:#1d4ed8;border-radius:7px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+
 </style>
 </head>
 <body>
@@ -430,6 +452,10 @@ async function loadResults(){
 }
 
 function render(data){
+  // Dokumente nach render() laden
+  setTimeout(function(){
+    (data.articles||[]).forEach(function(a){ eLoadDocs(a.id); });
+  }, 300);
   if(!data)return;
   window._lastData=data;
   var articles=data.articles||[];
@@ -492,6 +518,12 @@ function render(data){
       if(an.condition)html+='<div class="section"><div class="section-title">Zustand</div>'+copyField(an.condition)+'</div>';
       // Tipps
       if(an.tips&&an.tips.length){html+='<div class="section"><div class="section-title">Verkaufstipps</div><div class="tip-list">';an.tips.forEach(function(t){html+='<div class="tip"><span>→</span><span>'+esc(t)+'</span></div>';});html+='</div></div>';}
+
+      // ── DOKUMENTE & LINKS ──────────────────────────────────────────────────
+      html += '<div id="edocs-' + a.id + '"></div>';
+
+      // ── DOKUMENTE ────────────────────────────────────────────────────────
+      html += '<div id="docs-' + a.id + '"></div>';
 
       // ── FRAGEKATALOG OPTIMIERUNG ──────────────────────────────────────────
       html += '<div id="fq-section-' + a.id + '">';
@@ -567,7 +599,9 @@ async function reanalyzeArticle(articleId) {
     await new Promise(function(r){setTimeout(r,4000);});
     var interval=setInterval(async function(){
       attempts++;
-      try{var r=await fetch(API+'/api/vk/results/'+TOKEN);var data=await r.json();var art=(data.articles||[]).find(function(a){return a.id===articleId;});if(art&&art.status==='analyzed'){clearInterval(interval);window._lastData=data;render(data);showToast('✅ Neu analysiert!');return;}}catch(e){}
+      try{var r=await fetch(API+'/api/vk/results/'+TOKEN);var data=await r.json();var art=(data.articles||[]).find(function(a){return a.id===articleId;});if(art&&art.status==='analyzed'){clearInterval(interval);window._lastData=data;render(data);
+  // Dokumente für alle Artikel laden
+  (data.articles||[]).forEach(function(a){ if(a.id) loadDocs(a.id); });showToast('✅ Neu analysiert!');return;}}catch(e){}
       if(attempts>20){clearInterval(interval);if(btn){btn.disabled=false;btn.textContent='🔄 Neu analysieren mit diesen Infos';}showToast('⏱ Dauert länger – Seite neu laden');}
     },3000);
   }catch(e){if(btn){btn.disabled=false;btn.textContent='🔄 Neu analysieren mit diesen Infos';}showToast('❌ Fehler: '+e.message);}
@@ -697,6 +731,88 @@ async function runStep2(artId) {
     if(btn){btn.disabled=false;btn.textContent='⚡ Bericht jetzt optimieren';}
     alert('Fehler: ' + e.message);
   }
+}
+
+
+// ── DOKUMENTE IN ERGEBNIS ────────────────────────────────────────────────
+var _eDocs = {}; // artId → []
+
+async function eLoadDocs(artId) {
+  try {
+    var r = await fetch(API + '/api/vk/article/' + artId + '/docs');
+    _eDocs[artId] = await r.json();
+    eRenderDocs(artId);
+  } catch(e) {}
+}
+
+function eRenderDocs(artId) {
+  var el = document.getElementById('edocs-' + artId);
+  if (!el) return;
+  var docs = _eDocs[artId] || [];
+  var html = '<div class="docs-box">'
+    + '<div class="docs-box-title">📎 Dokumente & Links für den Bot <span style="background:#dbeafe;color:#1d4ed8;font-size:.65rem;padding:1px 7px;border-radius:10px;">' + docs.length + '</span></div>';
+
+  if (docs.length) {
+    docs.forEach(function(d) {
+      var icon = d.type === 'pdf' ? '📄' : '🔗';
+      html += '<div class="doc-row">'
+        + '<span style="flex-shrink:0;">' + icon + '</span>'
+        + '<span class="doc-row-label">' + esc(d.label) + '</span>'
+        + (d.public_url ? '<a href="' + d.public_url + '" target="_blank" style="font-size:.7rem;color:#6b7280;flex-shrink:0;">Öffnen</a>' : '')
+        + '<button class="doc-row-del" data-did="' + d.id + '" data-aid="' + artId + '" onclick="eDeleteDoc(this.dataset.did, this.dataset.aid)">✕</button>'
+        + '</div>';
+    });
+  } else {
+    html += '<div style="font-size:.78rem;color:#9ca3af;padding:6px 0;">Noch keine Dokumente. Der Bot verweist auf Besichtigung.</div>';
+  }
+
+  html += '<div class="docs-add-row">'
+    + '<input class="docs-inp" id="edoc-label-' + artId + '" placeholder="Bezeichnung (z.B. Wartungsprotokoll)">'
+    + '<input class="docs-inp" id="edoc-url-' + artId + '" placeholder="https://...">'
+    + '<button class="docs-btn-blue" data-aid="' + artId + '" onclick="eAddLink(this.dataset.aid)">+ Link</button>'
+    + '</div>'
+    + '<div class="docs-add-row">'
+    + '<input class="docs-inp" id="edoc-pdf-label-' + artId + '" placeholder="Bezeichnung (z.B. Rechnung 2018)">'
+    + '<button class="docs-btn-light" data-aid="' + artId + '" onclick="eTrigPDF(this.dataset.aid)">📄 PDF hochladen</button>'
+    + '<input type="file" id="edoc-pdf-' + artId + '" accept=".pdf,.jpg,.jpeg,.png" style="display:none" data-aid="' + artId + '" onchange="eUploadPDF(this.dataset.aid, this)">'
+    + '</div>'
+    + '</div>';
+  el.innerHTML = html;
+}
+
+async function eAddLink(artId) {
+  var label = (document.getElementById('edoc-label-' + artId) || {}).value || '';
+  var url = (document.getElementById('edoc-url-' + artId) || {}).value || '';
+  if (!label || !url) { alert('Bezeichnung und URL erforderlich'); return; }
+  await fetch(API + '/api/vk/article/' + artId + '/doc', {
+    method:'POST', headers:{'Content-Type':'application/json'},
+    body: JSON.stringify({ type:'link', label:label, url:url })
+  });
+  await eLoadDocs(artId);
+}
+
+function eTrigPDF(artId) { document.getElementById('edoc-pdf-' + artId).click(); }
+
+async function eUploadPDF(artId, input) {
+  var file = input.files[0];
+  if (!file) return;
+  var label = (document.getElementById('edoc-pdf-label-' + artId) || {}).value || file.name;
+  var reader = new FileReader();
+  reader.onload = async function() {
+    var base64 = reader.result.split(',')[1];
+    await fetch(API + '/api/vk/article/' + artId + '/doc', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ type:'pdf', label:label, file_base64:base64, file_name:file.name, content_type:file.type })
+    });
+    await eLoadDocs(artId);
+  };
+  reader.readAsDataURL(file);
+}
+
+async function eDeleteDoc(docId, artId) {
+  if (!confirm('Dokument löschen?')) return;
+  await fetch(API + '/api/vk/doc/' + docId, { method:'DELETE' });
+  await eLoadDocs(artId);
 }
 
 </script>
