@@ -470,6 +470,13 @@ async function loadResults(){
       var _arts = d.articles || [];
       var _done = _arts.filter(function(a){return a.status==='analyzed';}).length;
       var _total = _arts.length;
+      // Wenn alle Artikel fertig sind → trotzdem anzeigen (Session-Status ignorieren)
+      if(_total > 0 && _done === _total){
+        render(d);
+        // Session im Hintergrund auf done setzen
+        fetch(API+'/api/vk/session-done/'+TOKEN, {method:'POST'}).catch(function(){});
+        return;
+      }
       var _progress = _total > 0 ? ' ('+_done+'/'+_total+')' : '';
       document.getElementById('content').innerHTML='<div class="loading"><div class="spinner"></div><strong>Analyse läuft'+_progress+'...</strong><br><span>Diese Seite aktualisiert sich automatisch alle 5 Sekunden.</span><br><div style="margin-top:12px;font-size:.78rem;color:#9ca3af;">KI analysiert Fotos und erstellt Verkaufstexte</div></div>';
       setTimeout(loadResults,5000);return;
