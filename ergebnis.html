@@ -129,15 +129,15 @@ header{background:var(--wa);color:#fff;padding:16px 20px;}
 .docs-btn-light{padding:7px 12px;background:#f0f9ff;border:1.5px solid #bfdbfe;color:#1d4ed8;border-radius:7px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
 
 
-.docs-section{background:#f0f9ff;border:1.5px solid #bfdbfe;border-radius:12px;padding:14px;margin-top:12px;}
-.docs-title{font-size:.78rem;font-weight:800;color:#1d4ed8;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
-.doc-item{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border:1px solid #dbeafe;border-radius:8px;margin-bottom:6px;font-size:.8rem;}
-.doc-label{flex:1;font-weight:600;color:#1e40af;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
-.doc-del{background:none;border:none;color:#ef4444;cursor:pointer;font-size:.85rem;padding:0 4px;flex-shrink:0;}
-.docs-row{display:flex;gap:6px;margin-top:8px;}
-.docs-inp{flex:1;padding:7px 10px;border:1.5px solid #bfdbfe;border-radius:7px;font-size:.78rem;font-family:inherit;}
-.docs-btn{padding:7px 12px;background:#1d4ed8;color:#fff;border:none;border-radius:7px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
-.docs-pdf-btn{padding:7px 12px;background:#f0f9ff;border:1.5px solid #bfdbfe;color:#1d4ed8;border-radius:7px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.docs-box{background:#f0f9ff;border:1.5px solid #bfdbfe;border-radius:12px;padding:14px;margin-top:10px;}
+.docs-box-title{font-size:.78rem;font-weight:800;color:#1d4ed8;margin-bottom:10px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.doc-row{display:flex;align-items:center;gap:8px;padding:8px 10px;background:#fff;border:1px solid #dbeafe;border-radius:8px;margin-bottom:5px;}
+.doc-row-label{flex:1;font-weight:600;color:#1e40af;font-size:.8rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.doc-row-del{background:none;border:none;color:#ef4444;cursor:pointer;font-size:.85rem;padding:0 4px;flex-shrink:0;}
+.docs-add-row{display:flex;gap:6px;margin-top:6px;}
+.docs-inp{flex:1;padding:7px 10px;border:1.5px solid #bfdbfe;border-radius:7px;font-size:.78rem;font-family:inherit;min-width:0;}
+.docs-btn-blue{padding:7px 12px;background:#1d4ed8;color:#fff;border:none;border-radius:7px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+.docs-btn-light{padding:7px 12px;background:#eff6ff;border:1.5px solid #bfdbfe;color:#1d4ed8;border-radius:7px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
 
 </style>
 </head>
@@ -522,9 +522,6 @@ function render(data){
       // ── DOKUMENTE & LINKS ──────────────────────────────────────────────────
       html += '<div id="edocs-' + a.id + '"></div>';
 
-      // ── DOKUMENTE ────────────────────────────────────────────────────────
-      html += '<div id="docs-' + a.id + '"></div>';
-
       // ── FRAGEKATALOG OPTIMIERUNG ──────────────────────────────────────────
       html += '<div id="fq-section-' + a.id + '">';
       html += '<button class="fragen-opt-btn" onclick="initFragen(\''+a.id+'\')">🎯 Bericht mit eigenen Angaben optimieren — mehr Angaben = besserer Preis</button>';
@@ -741,6 +738,12 @@ async function eLoadDocs(artId) {
   try {
     var r = await fetch(API + '/api/vk/article/' + artId + '/docs');
     _eDocs[artId] = await r.json();
+    // Hidden-Status laden
+    var rd = window._lastData;
+    if (rd && rd.articles) {
+      var art = rd.articles.find(function(a){ return a.id === artId; });
+      if (art) _eHiddenEnabled[artId] = !!art.bot_share_hidden;
+    }
     eRenderDocs(artId);
   } catch(e) {}
 }
@@ -748,24 +751,49 @@ async function eLoadDocs(artId) {
 function eRenderDocs(artId) {
   var el = document.getElementById('edocs-' + artId);
   if (!el) return;
-  var docs = _eDocs[artId] || [];
+  var raw = _eDocs[artId];
+  var docs = Array.isArray(raw) ? raw : [];
+  var count = docs.length;
   var html = '<div class="docs-box">'
-    + '<div class="docs-box-title">📎 Dokumente & Links für den Bot <span style="background:#dbeafe;color:#1d4ed8;font-size:.65rem;padding:1px 7px;border-radius:10px;">' + docs.length + '</span></div>';
+    + '<div class="docs-box-title">📎 Unterlagen für den Bot '
+    + (count > 0
+       ? '<span style="background:#1d4ed8;color:#fff;font-size:.65rem;padding:2px 8px;border-radius:10px;font-weight:700;">' + count + ' gespeichert ✓</span>'
+       : '<span style="background:#e5e7eb;color:#9ca3af;font-size:.65rem;padding:2px 8px;border-radius:10px;">noch keine</span>')
+    + '</div>';
 
   if (docs.length) {
+    html += '<div style="margin-bottom:8px;">';
     docs.forEach(function(d) {
       var icon = d.type === 'pdf' ? '📄' : '🔗';
       html += '<div class="doc-row">'
-        + '<span style="flex-shrink:0;">' + icon + '</span>'
-        + '<span class="doc-row-label">' + esc(d.label) + '</span>'
-        + (d.public_url ? '<a href="' + d.public_url + '" target="_blank" style="font-size:.7rem;color:#6b7280;flex-shrink:0;">Öffnen</a>' : '')
-        + '<button class="doc-row-del" data-did="' + d.id + '" data-aid="' + artId + '" onclick="eDeleteDoc(this.dataset.did, this.dataset.aid)">✕</button>'
+        + '<span style="flex-shrink:0;font-size:1rem;">' + icon + '</span>'
+        + '<div style="flex:1;min-width:0;">'
+        + '<div style="font-weight:700;font-size:.8rem;color:#1e40af;">' + esc(d.label) + '</div>'
+        + (d.public_url ? '<div style="font-size:.68rem;color:#9ca3af;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;">' + d.public_url.substring(0,60) + (d.public_url.length > 60 ? '...' : '') + '</div>' : '')
+        + '</div>'
+        + (d.public_url ? '<a href="' + d.public_url + '" target="_blank" style="font-size:.72rem;color:#1d4ed8;font-weight:700;white-space:nowrap;text-decoration:none;padding:3px 8px;background:#eff6ff;border-radius:5px;flex-shrink:0;">↗</a>' : '')
+        + '<button class="doc-row-del" data-did="' + d.id + '" data-aid="' + artId + '" onclick="eDeleteDoc(this.dataset.did, this.dataset.aid)" title="Löschen">✕</button>'
         + '</div>';
     });
+    html += '</div><div style="height:1px;background:#dbeafe;margin-bottom:10px;"></div>';
   } else {
     html += '<div style="font-size:.78rem;color:#9ca3af;padding:6px 0;">Noch keine Dokumente. Der Bot verweist auf Besichtigung.</div>';
   }
 
+  // Hidden Photos Toggle
+  var hiddenToggleId = 'hidden-toggle-' + artId;
+  var isHiddenEnabled = _eHiddenEnabled[artId] || false;
+  html += '<div style="margin-bottom:12px;padding:10px 12px;background:' + (isHiddenEnabled ? '#fef9c3' : '#f9fafb') + ';border:1.5px solid ' + (isHiddenEnabled ? '#fde047' : '#e5e7eb') + ';border-radius:9px;display:flex;align-items:center;gap:10px;">'
+    + '<span style="font-size:1.1rem;">' + (isHiddenEnabled ? '🔓' : '🔒') + '</span>'
+    + '<div style="flex:1;">'
+    + '<div style="font-size:.78rem;font-weight:800;color:#374151;">Versteckte Fotos für Bot freigeben</div>'
+    + '<div style="font-size:.7rem;color:#6b7280;">Bot kann diese Fotos auf Anfrage per WhatsApp senden</div>'
+    + '</div>'
+    + '<button data-aid="' + artId + '" data-on="' + (isHiddenEnabled ? '1' : '0') + '" onclick="eToggleHidden(this.dataset.aid, this.dataset.on)" style="padding:6px 14px;background:' + (isHiddenEnabled ? '#1b4332' : '#f3f4f6') + ';color:' + (isHiddenEnabled ? '#fff' : '#374151') + ';border:none;border-radius:7px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;">'
+    + (isHiddenEnabled ? '✓ Aktiv' : 'Freigeben') + '</button>'
+    + '</div>';
+
+  html += '<div style="font-size:.72rem;font-weight:800;color:#1d4ed8;margin-bottom:6px;text-transform:uppercase;letter-spacing:.04em;">' + (count > 0 ? 'Weiteres hinzufügen' : 'Dokument hinzufügen') + '</div>';
   html += '<div class="docs-add-row">'
     + '<input class="docs-inp" id="edoc-label-' + artId + '" placeholder="Bezeichnung (z.B. Wartungsprotokoll)">'
     + '<input class="docs-inp" id="edoc-url-' + artId + '" placeholder="https://...">'
@@ -807,6 +835,20 @@ async function eUploadPDF(artId, input) {
     await eLoadDocs(artId);
   };
   reader.readAsDataURL(file);
+}
+
+var _eHiddenEnabled = {}; // artId → bool
+
+async function eToggleHidden(artId, currentOn) {
+  var newState = currentOn === '1' ? false : true;
+  try {
+    await fetch(API + '/api/vk/article/' + artId + '/bot-share-hidden', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ enabled: newState })
+    });
+    _eHiddenEnabled[artId] = newState;
+    await eLoadDocs(artId); // re-render
+  } catch(e) { alert('Fehler: ' + e.message); }
 }
 
 async function eDeleteDoc(docId, artId) {
