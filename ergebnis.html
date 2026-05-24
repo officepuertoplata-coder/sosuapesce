@@ -337,10 +337,14 @@ function openLPModal(articleId){
   var box=document.createElement('div');box.className='lp-modal';
   var h='<div class="lp-modal-title">🌐 Landingpage aktivieren</div>';
   h+='<div style="font-size:.85rem;color:#6b7280;margin-bottom:4px;">'+esc(d.title||'')+'</div>';
-  h+='<label class="lp-modal-label">Verkaufspreis *</label>';
-  h+='<input class="lp-modal-input" type="number" id="lp-price" min="0" step="0.01" value="'+(d.price||0)+'">';
-  h+='<label class="lp-modal-label">Mindestpreis (€) – für Preisverhandlung</label>';
-  h+='<input class="lp-modal-input" type="number" id="lp-minprice" min="0" step="0.01" placeholder="z.B. 280 (leer = kein Verhandeln)">';
+  h+='<label class="lp-modal-label">💰 Verkaufspreis (EUR) *</label>';
+  // Preis aus Analyse vorschlagen
+  var _suggestedPrice = (a.analysis && a.analysis.price_recommended) ? a.analysis.price_recommended : (d.price||0);
+  var _suggestedMin = (a.analysis && a.analysis.price_min) ? a.analysis.price_min : '';
+  h+='<div style="background:#fef9c3;border:1px solid #fde047;border-radius:7px;padding:8px 12px;margin-bottom:6px;font-size:.75rem;color:#92400e;">💡 Empfehlung aus Analyse: <strong>EUR '+(_suggestedPrice||'—')+'</strong> (Markt: '+((a.analysis&&a.analysis.price_min)||'—')+' – '+((a.analysis&&a.analysis.price_max)||'—')+')</div>';
+  h+='<input class="lp-modal-input" type="number" id="lp-price" min="0" step="1" placeholder="z.B. 66500" value="'+(_suggestedPrice||'')+'">'; 
+  h+='<label class="lp-modal-label">📉 Mindestpreis (EUR) – Bot verhandelt bis hierher</label>';
+  h+='<input class="lp-modal-input" type="number" id="lp-minprice" min="0" step="1" placeholder="z.B. 62000 (leer = kein Verhandeln)" value="'+(_suggestedMin||'')+'">'; 
   h+='<label class="lp-modal-label">📦 Verfügbare Stückzahl (optional)</label>';
   h+='<input class="lp-modal-input" type="number" id="lp-stock" min="1" step="1" placeholder="z.B. 1 (leer = unbegrenzt)">';
   h+='<label class="lp-modal-label">Lieferoptionen</label>';
@@ -462,7 +466,14 @@ async function loadResults(){
     if(!r.ok){
       var status=d.status;
       if(status==='open'){document.getElementById('content').innerHTML='<div class="loading"><div style="font-size:2.5rem;margin-bottom:12px;">📋</div><strong style="font-size:1.1rem;">Auftrag noch nicht abgeschlossen</strong><br><span style="color:var(--mu);font-size:.85rem;display:block;margin:8px 0 20px;">Bitte Fotos hochladen und Analyse starten.</span><a href="bericht.html?s='+TOKEN+'" style="display:inline-block;padding:13px 28px;background:var(--wa);color:#fff;border-radius:10px;text-decoration:none;font-weight:800;font-size:.95rem;">→ Zum Auftrag</a></div>';return;}
-      if(status==='analyzing'||status==='paid'){document.getElementById('content').innerHTML='<div class="loading"><div class="spinner"></div><strong>Analyse läuft...</strong><br><span>Diese Seite aktualisiert sich automatisch.</span></div>';setTimeout(loadResults,5000);return;}
+      if(status==='analyzing'||status==='paid'){
+      var _arts = d.articles || [];
+      var _done = _arts.filter(function(a){return a.status==='analyzed';}).length;
+      var _total = _arts.length;
+      var _progress = _total > 0 ? ' ('+_done+'/'+_total+')' : '';
+      document.getElementById('content').innerHTML='<div class="loading"><div class="spinner"></div><strong>Analyse läuft'+_progress+'...</strong><br><span>Diese Seite aktualisiert sich automatisch alle 5 Sekunden.</span><br><div style="margin-top:12px;font-size:.78rem;color:#9ca3af;">KI analysiert Fotos und erstellt Verkaufstexte</div></div>';
+      setTimeout(loadResults,5000);return;
+    }
       if(status==='error'){document.getElementById('content').innerHTML='<div class="loading"><div style="font-size:2rem;margin-bottom:12px;">❌</div><strong>Analyse fehlgeschlagen</strong><br><span style="font-size:.82rem;color:var(--mu);">Bitte wende dich an den Support: office@ynhald.com</span></div>';return;}
       if(status==='expired'){document.getElementById('content').innerHTML='<div class="loading"><div style="font-size:2rem;margin-bottom:12px;">⏰</div><strong>Session abgelaufen</strong><br><span style="font-size:.82rem;color:var(--mu);">Dieser Link ist nicht mehr gültig.</span></div>';return;}
       if(status==='deleted'){document.getElementById('content').innerHTML='<div class="loading"><div style="font-size:2rem;margin-bottom:12px;">🗑</div><strong>Auftrag gelöscht</strong><br><span style="font-size:.82rem;color:var(--mu);">Dieser Auftrag wurde bereits gelöscht.</span></div>';return;}
