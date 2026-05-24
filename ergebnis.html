@@ -737,7 +737,8 @@ var _eDocs = {}; // artId → []
 async function eLoadDocs(artId) {
   try {
     var r = await fetch(API + '/api/vk/article/' + artId + '/docs');
-    _eDocs[artId] = await r.json();
+    var data = await r.json();
+    _eDocs[artId] = Array.isArray(data) ? data : [];
     // Hidden-Status laden
     var rd = window._lastData;
     if (rd && rd.articles) {
@@ -745,7 +746,11 @@ async function eLoadDocs(artId) {
       if (art) _eHiddenEnabled[artId] = !!art.bot_share_hidden;
     }
     eRenderDocs(artId);
-  } catch(e) {}
+  } catch(e) {
+    console.error('eLoadDocs error:', e);
+    _eDocs[artId] = [];
+    eRenderDocs(artId);
+  }
 }
 
 function eRenderDocs(artId) {
@@ -811,12 +816,22 @@ function eRenderDocs(artId) {
 async function eAddLink(artId) {
   var label = (document.getElementById('edoc-label-' + artId) || {}).value || '';
   var url = (document.getElementById('edoc-url-' + artId) || {}).value || '';
-  if (!label || !url) { alert('Bezeichnung und URL erforderlich'); return; }
-  await fetch(API + '/api/vk/article/' + artId + '/doc', {
-    method:'POST', headers:{'Content-Type':'application/json'},
-    body: JSON.stringify({ type:'link', label:label, url:url })
-  });
-  await eLoadDocs(artId);
+  if (!label) { alert('Bitte eine Bezeichnung eingeben'); return; }
+  if (!url || !url.startsWith('http')) { alert('Bitte eine gültige URL eingeben (https://...)'); return; }
+  try {
+    var r = await fetch(API + '/api/vk/article/' + artId + '/doc', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({ type:'link', label:label, url:url })
+    });
+    if (!r.ok) { var e = await r.json(); alert('Fehler: ' + (e.error||'Unbekannt')); return; }
+    // Inputs leeren
+    var li = document.getElementById('edoc-label-' + artId);
+    var ui = document.getElementById('edoc-url-' + artId);
+    if (li) li.value = '';
+    if (ui) ui.value = '';
+    showToast('✅ Link gespeichert');
+    await eLoadDocs(artId);
+  } catch(e) { alert('Fehler: ' + e.message); }
 }
 
 function eTrigPDF(artId) { document.getElementById('edoc-pdf-' + artId).click(); }
@@ -828,10 +843,16 @@ async function eUploadPDF(artId, input) {
   var reader = new FileReader();
   reader.onload = async function() {
     var base64 = reader.result.split(',')[1];
-    await fetch(API + '/api/vk/article/' + artId + '/doc', {
-      method:'POST', headers:{'Content-Type':'application/json'},
-      body: JSON.stringify({ type:'pdf', label:label, file_base64:base64, file_name:file.name, content_type:file.type })
-    });
+    try {
+      var rr = await fetch(API + '/api/vk/article/' + artId + '/doc', {
+        method:'POST', headers:{'Content-Type':'application/json'},
+        body: JSON.stringify({ type:'pdf', label:label, file_base64:base64, file_name:file.name, content_type:file.type })
+      });
+      if (!rr.ok) { var er = await rr.json(); alert('Fehler: ' + (er.error||'Upload fehlgeschlagen')); return; }
+      var pli = document.getElementById('edoc-pdf-label-' + artId);
+      if (pli) pli.value = '';
+      showToast('✅ PDF gespeichert');
+    } catch(ex) { alert('Upload Fehler: ' + ex.message); }
     await eLoadDocs(artId);
   };
   reader.readAsDataURL(file);
