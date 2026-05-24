@@ -495,7 +495,7 @@ function render(data){
     var photos=a.vk_photos||[];var an=a.analysis||{};
     html+='<div class="article-result">';
     html+='<div class="article-header"><div class="article-num">'+(i+1)+'</div>';
-    html+='<input class="article-title-input" type="text" value="'+esc(a.title||'Artikel '+(i+1))+'" data-article-id="'+a.id+'" onblur="saveArticleTitle(this)" onkeydown="if(event.keyCode===13)this.blur()">';
+    html+='<input class="article-title-input" type="text" value="'+esc((a.analysis&&a.analysis.title_short)||a.title||'Artikel '+(i+1))+'" data-article-id="'+a.id+'" onblur="saveArticleTitle(this)" onkeydown="if(event.keyCode===13)this.blur()">';
     html+='</div>';
     html+='<div class="photos-strip">';
     photos.forEach(function(p){html+='<div class="photo-wrap"><img src="'+p.public_url+'" alt="Foto"></div>';});
@@ -511,7 +511,7 @@ function render(data){
       }
     }else{
       // Titel-Varianten
-      if(an.title_short||an.title_long||an.title_quick){html+='<div class="section"><div class="section-title">Titel-Varianten</div>';if(an.title_short)html+=copyField(an.title_short,'Kurztitel');if(an.title_long)html+=copyField(an.title_long,'Ausführlicher Titel');if(an.title_quick)html+=copyField(an.title_quick,'Quick-Sale Titel');html+='</div>';}
+      if(an.title_short||an.title_long||an.title_quick||an.title_quicksale){html+='<div class="section"><div class="section-title">Titel-Varianten</div>';if(an.title_short)html+=copyField(an.title_short,'Kurztitel');if(an.title_long)html+=copyField(an.title_long,'Ausführlicher Titel');var _tq=an.title_quicksale||an.title_quick||''; if(_tq)html+=copyField(_tq,'Quick-Sale Titel');html+='</div>';}
       // Preis
       if(an.price_min||an.price_recommended||an.price_max){var p1=storeText(String(an.price_min||0)),p2=storeText(String(an.price_recommended||0)),p3=storeText(String(an.price_max||0));html+='<div class="section"><div class="section-title">Preisvorschlag</div><div class="price-grid"><div class="price-card" data-cid="'+p1+'"><div class="price-val">'+esc(String(an.price_min||0))+'</div><div class="price-lbl">Mindestpreis</div><div class="price-range">Quick-Sale</div></div><div class="price-card" data-cid="'+p2+'"><div class="price-val" style="font-size:1.4rem;">'+esc(String(an.price_recommended||0))+'</div><div class="price-lbl">Empfohlen</div><div class="price-range">Bestes Verhältnis</div></div><div class="price-card" data-cid="'+p3+'"><div class="price-val">'+esc(String(an.price_max||0))+'</div><div class="price-lbl">Maximalpreis</div><div class="price-range">Geduld nötig</div></div></div>';if(an.price_reasoning)html+='<p style="font-size:.8rem;color:var(--mu);margin-top:8px;padding:0 4px;">'+esc(an.price_reasoning)+'</p>';html+='</div>';}
       // Beschreibungen
@@ -699,7 +699,10 @@ function renderFQ(artId) {
   html += '<textarea class="fq-input" data-aid="'+artId+'" data-qid="q_sonstige" onblur="setFQInput(this)" style="width:100%;height:70px;resize:vertical;padding:8px;font-family:inherit;font-size:.78rem;border:1.5px solid #e5e7eb;border-radius:7px;" placeholder="z.B. Fahrzeug hat kein Schiebedach, Farbe ist Meteorgrau metallic...">'+esc(sonstige)+'</textarea>';
   html += '</div></div>';
 
-  html += '<button data-aid="'+artId+'" class="fq-optimize-btn fq-run-btn" style="margin-top:12px;">&#9889; Bericht jetzt optimieren</button>';
+  html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px;">';
+  html += '<button data-aid="'+artId+'" class="fq-save-only-btn" style="padding:12px;background:#f0fdf4;border:2px solid #25D366;border-radius:10px;font-size:.82rem;font-weight:800;color:#15803d;cursor:pointer;font-family:inherit;">💾 Nur speichern</button>';
+  html += '<button data-aid="'+artId+'" class="fq-optimize-btn fq-run-btn" style="padding:12px;background:linear-gradient(135deg,#1b4332,#25D366);border:none;border-radius:10px;font-size:.82rem;font-weight:800;color:#fff;cursor:pointer;font-family:inherit;">&#9889; Analysieren</button>';
+  html += '</div>';
   html += '<button data-aid="'+artId+'" class="fq-close-btn" style="width:100%;padding:8px;background:none;border:none;color:#9ca3af;font-size:.75rem;cursor:pointer;margin-top:4px;">Schlie&#223;en</button>';
   html += '</div>';
   sec.innerHTML = html;
@@ -712,6 +715,9 @@ function renderFQ(artId) {
   });
   sec.querySelectorAll('.fq-run-btn').forEach(function(btn){
     btn.addEventListener('click', function(){ runStep2(this.dataset.aid); });
+  });
+  sec.querySelectorAll('.fq-save-only-btn').forEach(function(btn){
+    btn.addEventListener('click', function(){ saveAnswersOnly(this.dataset.aid); });
   });
   sec.querySelectorAll('.fq-close-btn').forEach(function(btn){
     btn.addEventListener('click', function(){ document.getElementById('fq-section-'+this.dataset.aid).innerHTML=''; });
@@ -737,6 +743,30 @@ function updateFQProgress(artId) {
 
 
 function setFQInput(inp){ setFQ(inp.dataset.aid, inp.dataset.qid, inp.value); }
+
+async function saveAnswersOnly(artId) {
+  var fd = _fqData[artId];
+  if (!fd) return;
+  var btn = document.querySelector('#fq-section-'+artId+' .fq-save-only-btn');
+  if (btn) { btn.disabled=true; btn.textContent='⏳ Wird gespeichert...'; }
+  try {
+    // KV-Paare einschließen
+    var allAnswers = Object.assign({}, fd.answers);
+    var kvs = (_fqKV && _fqKV[artId]) || [];
+    var kvFilled = kvs.filter(function(kv){ return kv.k && kv.v; });
+    if (kvFilled.length) allAnswers['q_extra'] = kvFilled.map(function(kv){ return kv.k+': '+kv.v; }).join(', ');
+
+    await fetch(API + '/api/vk/article/' + artId + '/answers', {
+      method:'POST', headers:{'Content-Type':'application/json'},
+      body: JSON.stringify({answers: allAnswers})
+    });
+    showToast('✅ Angaben gespeichert');
+    if (btn) { btn.disabled=false; btn.textContent='💾 Nur speichern'; }
+  } catch(e) {
+    if (btn) { btn.disabled=false; btn.textContent='💾 Nur speichern'; }
+    alert('Fehler: ' + e.message);
+  }
+}
 function setFQBlur(inp){ setFQ(inp.dataset.aid, inp.dataset.qid, inp.value); }
 
 // ── FREIE KEY-VALUE PAARE ─────────────────────────────────────────────────
