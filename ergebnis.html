@@ -110,6 +110,17 @@ header{background:var(--wa);color:#fff;padding:16px 20px;}
 .docs-inp{flex:1;padding:7px 10px;border:1.5px solid #bfdbfe;border-radius:7px;font-size:.78rem;font-family:inherit;min-width:0;}
 .docs-btn-blue{padding:7px 12px;background:#1d4ed8;color:#fff;border:none;border-radius:7px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
 .docs-btn-light{padding:7px 12px;background:#eff6ff;border:1.5px solid #bfdbfe;color:#1d4ed8;border-radius:7px;font-size:.75rem;font-weight:700;cursor:pointer;font-family:inherit;white-space:nowrap;}
+/* Fakten-Liste */
+.fakten-box{margin:12px 16px;padding:14px;background:#f8fafc;border:1.5px solid #e2e8f0;border-radius:12px;}
+.fakten-title{font-size:.78rem;font-weight:800;color:#374151;margin-bottom:10px;display:flex;align-items:center;gap:6px;}
+.fakt-row{display:flex;align-items:center;gap:6px;margin-bottom:5px;}
+.fakt-key{flex:0 0 140px;padding:6px 8px;background:#fff;border:1.5px solid #e5e7eb;border-radius:6px;font-size:.75rem;font-family:inherit;color:#374151;}
+.fakt-val{flex:1;padding:6px 8px;background:#fff;border:1.5px solid #e5e7eb;border-radius:6px;font-size:.75rem;font-family:inherit;color:#111;}
+.fakt-val:focus,.fakt-key:focus{border-color:#25D366;outline:none;}
+.fakt-del{background:none;border:none;color:#9ca3af;cursor:pointer;font-size:.85rem;padding:0 3px;flex-shrink:0;}
+.fakt-del:hover{color:#ef4444;}
+.fakt-add{display:flex;align-items:center;gap:5px;padding:6px 10px;background:none;border:1.5px dashed #d1d5db;border-radius:7px;font-size:.75rem;font-weight:700;color:#6b7280;cursor:pointer;font-family:inherit;width:100%;justify-content:center;margin-top:4px;}
+.fakt-save{width:100%;padding:11px;background:linear-gradient(135deg,#1b4332,#25D366);color:#fff;border:none;border-radius:10px;font-size:.88rem;font-weight:800;cursor:pointer;font-family:inherit;margin-top:10px;}
 /* DNA Banner */
 .dna-banner{background:linear-gradient(135deg,#fff7ed,#fef3c7);border:2px solid #f59e0b;border-radius:12px;padding:14px 16px;margin:0 16px 4px;}
 .dna-banner-title{font-size:.88rem;font-weight:900;color:#92400e;margin-bottom:4px;}
@@ -282,6 +293,7 @@ function render(data){
 
       // Docs section
       html+='<div id="edocs-'+a.id+'"></div>';
+      html+='<div id="fakten-'+a.id+'"></div>';
 
       // ── KONTROLL-LOOP + EINSPRUCH ────────────────────────────────────────
       html += buildKontrollBlock(a);
@@ -297,6 +309,11 @@ function render(data){
   document.getElementById('content').innerHTML=html;
   document.querySelectorAll('[data-cid]').forEach(function(el){el.addEventListener('click',function(e){e.stopPropagation();var text=_store[el.getAttribute('data-cid')];if(text!==undefined)doCopy(text,el);});});
   document.getElementById('pdfBtn').addEventListener('click',function(){window.open(API+'/api/vk/pdf/'+TOKEN,'_blank');});
+
+  // Fakten-Liste für alle analysierten Artikel laden
+  (data.articles||[]).forEach(function(a){
+    if (a.status === 'analyzed') setTimeout(function(){ loadFakten(a.id); }, 500);
+  });
 
   // Auto-init questions for articles that have questions but few answers
   autoInitQ.forEach(function(aid){
@@ -481,6 +498,109 @@ async function runEinspruch(artId) {
   } catch(e) {
     if (btn) { btn.disabled=false; btn.textContent='⚡ Korrigieren'; }
     alert('Fehler: '+e.message);
+  }
+}
+
+// ── FAKTEN-LISTE (Verifizierte Paare aus Fotos + Dossier) ───────────────
+var _faktenData = {};
+
+async function loadFakten(artId) {
+  try {
+    var r = await fetch(API + '/api/vk/article/' + artId + '/questions');
+    var d = await r.json();
+    var answers = d.answers || {};
+    var questions = d.questions || [];
+    var pairs = [];
+    // Strukturierte Antworten
+    questions.filter(function(q){ return answers[q.id] && q.id !== 'q_sonstige'; })
+      .forEach(function(q){ pairs.push({k: q.label || q.id, v: answers[q.id]}); });
+    // Extra-Paare aus Dossier
+    var extra = answers['q_extra'] || '';
+    if (extra) {
+      extra.split(',').forEach(function(pair){
+        var trimmed = pair.trim();
+        var colonIdx = trimmed.indexOf(':');
+        if (colonIdx > 0) pairs.push({k: trimmed.substring(0, colonIdx).trim(), v: trimmed.substring(colonIdx+1).trim()});
+      });
+    }
+    if (answers['q_sonstige']) pairs.push({k: 'Korrektur', v: answers['q_sonstige']});
+    _faktenData[artId] = { pairs: pairs, answers: answers, questions: questions };
+    renderFakten(artId);
+  } catch(e) { console.error('loadFakten:', e); }
+}
+
+function renderFakten(artId) {
+  var sec = document.getElementById('fakten-' + artId);
+  if (!sec) return;
+  var fd = _faktenData[artId];
+  if (!fd || !fd.pairs.length) {
+    sec.innerHTML = '<div style="padding:10px 16px;font-size:.78rem;color:#6b7280;">Noch keine Fakten — Dossier hochladen oder Fragen beantworten.</div>';
+    return;
+  }
+  var html = '<div class="fakten-box">';
+  html += '<div class="fakten-title">📋 Gewonnene Informationen <span style="background:#25D366;color:#fff;font-size:.65rem;padding:2px 7px;border-radius:10px;">' + fd.pairs.length + '</span><span style="margin-left:auto;font-size:.68rem;color:#9ca3af;font-weight:600;">Überprüfen, ergänzen oder entfernen</span></div>';
+  fd.pairs.forEach(function(p, i) {
+    html += '<div class="fakt-row">';
+    html += '<input class="fakt-key" value="' + esc(p.k) + '" data-aid="' + artId + '" data-idx="' + i + '" data-field="k" onblur="updateFakt(this)">';
+    html += '<input class="fakt-val" value="' + esc(p.v) + '" data-aid="' + artId + '" data-idx="' + i + '" data-field="v" onblur="updateFakt(this)">';
+    html += '<button class="fakt-del" onclick="deleteFakt(&#39;' + artId + '&#39;,' + i + ')">&#10005;</button>';
+    html += '</div>';
+  });
+  html += '<button class="fakt-add" onclick="addFakt(&#39;' + artId + '&#39;)">+ Hinzufügen</button>';
+  html += '<button class="fakt-save" onclick="saveFaktenAndDNA(&#39;' + artId + '&#39;)">🚀 DNA generieren & speichern</button>';
+  html += '</div>';
+  sec.innerHTML = html;
+}
+
+function updateFakt(input) {
+  var aid = input.dataset.aid, idx = parseInt(input.dataset.idx), field = input.dataset.field;
+  if (_faktenData[aid]) _faktenData[aid].pairs[idx][field] = input.value;
+}
+function deleteFakt(artId, idx) {
+  if (!_faktenData[artId]) return;
+  _faktenData[artId].pairs.splice(idx, 1);
+  renderFakten(artId);
+}
+function addFakt(artId) {
+  if (!_faktenData[artId]) _faktenData[artId] = { pairs: [], answers: {}, questions: [] };
+  _faktenData[artId].pairs.push({k: '', v: ''});
+  renderFakten(artId);
+  // Fokus auf neues Feld
+  var sec = document.getElementById('fakten-' + artId);
+  var inputs = sec ? sec.querySelectorAll('.fakt-key') : [];
+  if (inputs.length) inputs[inputs.length-1].focus();
+}
+async function saveFaktenAndDNA(artId) {
+  var fd = _faktenData[artId];
+  if (!fd) return;
+  var btn = document.querySelector('#fakten-' + artId + ' .fakt-save');
+  if (btn) { btn.disabled = true; btn.textContent = '⏳ Wird generiert...'; }
+  try {
+    // Paare zurück in answers schreiben
+    var newAnswers = Object.assign({}, fd.answers);
+    var extraPairs = [];
+    fd.pairs.forEach(function(p) {
+      if (!p.k || !p.v) return;
+      // Bekannte Felder direkt in answers
+      var matchQ = fd.questions.find(function(q){ return q.label === p.k || q.id === p.k; });
+      if (matchQ) { newAnswers[matchQ.id] = p.v; }
+      else { extraPairs.push(p.k + ': ' + p.v); }
+    });
+    newAnswers['q_extra'] = extraPairs.join(',');
+    // Speichern
+    await fetch(API + '/api/vk/article/' + artId + '/answers', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({answers: newAnswers})
+    });
+    // Step2 Analyse + DNA
+    var r = await fetch(API + '/api/vk/article/' + artId + '/analyze-step2', { method: 'POST' });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error || 'Fehler');
+    showToast('✅ DNA generiert! Seite wird aktualisiert...');
+    setTimeout(function(){ location.reload(); }, 1800);
+  } catch(e) {
+    if (btn) { btn.disabled = false; btn.textContent = '🚀 DNA generieren & speichern'; }
+    showToast('❌ ' + e.message);
   }
 }
 
