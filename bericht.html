@@ -590,7 +590,11 @@ async function uploadDossierDNA(artId, input) {
   };
   reader.readAsDataURL(file);
 }
-
+function copyWidgetCode(slug) {
+     var code = '<script src="https://converto-server-production.up.railway.app/widget.js?slug=' + slug + '"></' + 'script>';
+     if(navigator.clipboard){ navigator.clipboard.writeText(code).then(function(){ showToast('✅ Widget-Code kopiert!'); }); }
+     else { var ta=document.createElement('textarea');ta.value=code;document.body.appendChild(ta);ta.select();document.execCommand('copy');document.body.removeChild(ta);showToast('✅ Widget-Code kopiert!'); }
+   }
 </script>
 </body>
 </html>
