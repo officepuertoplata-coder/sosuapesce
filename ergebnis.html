@@ -283,14 +283,9 @@ function render(data){
       // Docs section
       html+='<div id="edocs-'+a.id+'"></div>';
 
-      // ── FRAGEN / DNA-STATUS SECTION ──────────────────────────────────────
-      if(dnaComplete){
-        // DNA vollständig → dezenter Hinweis + optional optimieren
-        html+='<div class="dna-complete-banner">';
-        html+='<span>✅</span><span>KI-Berater ist vorbereitet</span>';
-        html+='<button onclick="initFragen(\''+a.id+'\')" style="margin-left:auto;padding:4px 10px;background:none;border:1px solid #86efac;border-radius:6px;font-size:.72rem;font-weight:700;color:#15803d;cursor:pointer;">Angaben ergänzen</button>';
-        html+='</div>';
-        html+='<div id="fq-section-'+a.id+'"></div>';
+      // ── KONTROLL-LOOP + EINSPRUCH ────────────────────────────────────────
+      html += buildKontrollBlock(a);
+      html += '<div id="fq-section-'+a.id+'"></div>';
       } else if(dnaNeedsQ){
         // Braucht Fragen → Banner + auto-init
         html+='<div class="dna-banner">';
@@ -314,9 +309,9 @@ function render(data){
   document.querySelectorAll('[data-cid]').forEach(function(el){el.addEventListener('click',function(e){e.stopPropagation();var text=_store[el.getAttribute('data-cid')];if(text!==undefined)doCopy(text,el);});});
   document.getElementById('pdfBtn').addEventListener('click',function(){window.open(API+'/api/vk/pdf/'+TOKEN,'_blank');});
 
-  // Auto-init questions for articles that need it
+  // Auto-init questions for articles that have questions but few answers
   autoInitQ.forEach(function(aid){
-    setTimeout(function(){initFragen(aid,true);},400);
+    setTimeout(function(){initFragen(aid,true);},600);
   });
 
   if((data.articles||[]).some(function(a){return a.status!=='analyzed';})||data.status==='analyzing')setTimeout(loadResults,6000);
@@ -415,6 +410,105 @@ async function deactivateLP(lpId){
 }
 
 var _fqData={},_fqKV={},_eDocs={};
+
+// ── KONTROLL-BLOCK ──────────────────────────────────────────────────────
+function buildKontrollBlock(a) {
+  var an = a.analysis || {};
+  var round = an.correction_round || 0;
+  var needsEscalation = an.needs_escalation || round >= 3;
+
+  // Noch nicht analysiert
+  if (a.status !== 'analyzed' || Object.keys(an).length < 3) return '';
+
+  var html = '';
+
+  if (needsEscalation) {
+    // Eskalation
+    html += '<div style="margin:12px 16px;padding:14px 16px;background:#fef2f2;border:2px solid #fecaca;border-radius:12px;">';
+    html += '<div style="font-size:.88rem;font-weight:900;color:#991b1b;margin-bottom:4px;">🔧 Persönliche Prüfung erforderlich</div>';
+    html += '<div style="font-size:.8rem;color:#7f1d1d;">Wir schauen uns das persönlich an und melden uns bei dir.</div>';
+    html += '</div>';
+    // LP trotzdem ermöglichen
+    return html;
+  }
+
+  // Runden-Anzeige
+  var roundsLeft = 2 - round;
+  var borderColor = round === 0 ? '#f59e0b' : '#ef4444';
+  var bgColor = round === 0 ? '#fffbeb' : '#fef2f2';
+  var titleColor = round === 0 ? '#92400e' : '#991b1b';
+
+  html += '<div style="margin:12px 16px;padding:14px 16px;background:'+bgColor+';border:2px solid '+borderColor+';border-radius:12px;">';
+  html += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">';
+  html += '<div style="font-size:.88rem;font-weight:900;color:'+titleColor+';">🔍 Bitte kontrollieren</div>';
+  if (round > 0) html += '<div style="font-size:.72rem;background:'+borderColor+';color:#fff;padding:2px 8px;border-radius:10px;font-weight:800;">Korrektur '+round+'/2</div>';
+  html += '</div>';
+  html += '<div style="font-size:.78rem;color:#78350f;margin-bottom:12px;">Stimmt das Ergebnis? Wenn nicht – beschreibe kurz was falsch ist.</div>';
+
+  // Einspruch Feld
+  html += '<textarea id="einspruch-'+a.id+'" style="width:100%;padding:10px;border:1.5px solid '+borderColor+';border-radius:8px;font-size:.82rem;font-family:inherit;height:70px;resize:vertical;background:#fff;" placeholder="z.B. Kein Elektro, Diesel. KM-Stand ist 150.000, nicht Reichweite. Modell: Peugeot Traveller."></textarea>';
+
+  html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">';
+  // Alles korrekt → LP
+  html += '<button onclick="markiereKorrekt(''+a.id+'')" style="padding:11px;background:#f0fdf4;border:2px solid #25D366;border-radius:10px;font-size:.82rem;font-weight:800;color:#15803d;cursor:pointer;">✅ Alles korrekt</button>';
+  // Einspruch → Re-Analyse
+  html += '<button onclick="runEinspruch(''+a.id+'')" style="padding:11px;background:'+borderColor+';color:#fff;border:none;border-radius:10px;font-size:.82rem;font-weight:800;cursor:pointer;" id="einspruch-btn-'+a.id+'">⚡ Korrigieren</button>';
+  html += '</div>';
+
+  if (roundsLeft <= 1) {
+    html += '<div style="font-size:.72rem;color:#ef4444;margin-top:8px;text-align:center;">Letzte Korrekturmöglichkeit</div>';
+  }
+
+  html += '</div>';
+
+  // Fragen-Sektion (optional zusätzlich)
+  if (a.questions && a.questions.length > 0) {
+    var artAnswered = Object.keys(a.answers || {}).filter(function(k){return (a.answers||{})[k]&&k!=='q_sonstige';}).length;
+    html += '<div style="padding:0 16px 4px;">';
+    html += '<button onclick="initFragen(''+a.id+'')" style="width:100%;padding:9px;background:none;border:1.5px dashed #d1d5db;border-radius:8px;font-size:.78rem;color:#6b7280;cursor:pointer;font-family:inherit;">+ Angaben ergänzen ('+artAnswered+'/'+a.questions.length+' beantwortet)</button>';
+    html += '</div>';
+  }
+
+  return html;
+}
+
+function markiereKorrekt(artId) {
+  // Kontroll-Block ausblenden, LP-Button sichtbar machen
+  var block = document.querySelector('#kontroll-'+artId) || 
+    document.querySelector('[id*="einspruch-'+artId+'"]')?.closest('[style*="border"]');
+  if (block) block.style.display = 'none';
+  showToast('✅ Super! Jetzt Landingpage erstellen.');
+  // LP-Button scrollen
+  var lpSection = document.querySelector('[data-aid="'+artId+'"]');
+  if (lpSection) lpSection.scrollIntoView({behavior:'smooth', block:'center'});
+}
+
+async function runEinspruch(artId) {
+  var einspruch = (document.getElementById('einspruch-'+artId)||{}).value||'';
+  if (!einspruch.trim()) { showToast('Bitte Korrektur eingeben.'); return; }
+  var btn = document.getElementById('einspruch-btn-'+artId);
+  if (btn) { btn.disabled=true; btn.textContent='⏳ Wird korrigiert...'; }
+  try {
+    // Einspruch in answers speichern
+    var fd = _fqData[artId];
+    if (fd) {
+      fd.answers['q_sonstige'] = einspruch;
+      await fetch(API+'/api/vk/article/'+artId+'/answers', {method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({answers:fd.answers})});
+    }
+    var r = await fetch(API+'/api/vk/article/'+artId+'/analyze-step2', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json'},
+      body: JSON.stringify({einspruch: einspruch})
+    });
+    var d = await r.json();
+    if (!r.ok) throw new Error(d.error||'Fehler');
+    showToast('✅ Korrigiert! Seite wird neu geladen...');
+    setTimeout(function(){ location.reload(); }, 1500);
+  } catch(e) {
+    if (btn) { btn.disabled=false; btn.textContent='⚡ Korrigieren'; }
+    alert('Fehler: '+e.message);
+  }
+}
 
 // autoShown=true wenn vom render()-Auto-Init aufgerufen (needs_questions)
 async function initFragen(artId,autoShown){
