@@ -200,7 +200,8 @@ function buildLPButton(article){
         +'</div></div></div>'
         +widgetHtml+dnaHtml+'</div>';
     }
-    if(!hasLPAccess())return'';
+    var canSeeLP=hasLPAccess()||isBusiness;
+    if(!canSeeLP)return'';
     if(article.lp_booked||(isBusiness&&isAnalyzed)){
       window._lpModalData=window._lpModalData||{};
       window._lpModalData[article.id]={price:an.price_recommended||0,title:article.title||'',days:article.lp_days||7,hasBot:!!article.lp_has_bot,authScore:(an.authenticity&&an.authenticity.score!=null)?an.authenticity.score:null};
@@ -253,8 +254,10 @@ function render(data){
 
   articles.forEach(function(a,i){
     var photos=a.vk_photos||[],an=a.analysis||{};
-    var dnaNeedsQ=a.dna_status==='needs_questions'||(a.status==='analyzed'&&!a.dna_status&&a.questions&&a.questions.length>0);
-    var dnaComplete=a.dna_status==='complete';
+    // DNA-Status ohne extra DB-Spalte: Fragen vorhanden aber kaum beantwortet?
+    var artAnswered=Object.keys((a.answers)||{}).filter(function(k){return a.answers[k]&&k!=='q_sonstige';}).length;
+    var dnaNeedsQ=a.status==='analyzed'&&a.questions&&a.questions.length>0&&artAnswered<2;
+    var dnaComplete=a.status==='analyzed'&&artAnswered>=2;
     if(dnaNeedsQ)autoInitQ.push(a.id);
 
     html+='<div class="article-result">';
