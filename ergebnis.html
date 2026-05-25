@@ -280,6 +280,53 @@ function buildLPButton(article){
       var qrUrl='https://api.qrserver.com/v1/create-qr-code/?size=160x160&data='+encodeURIComponent(url)+'&color=1b4332&bgcolor=ffffff&margin=10';
       var labelUrl=API+'/api/vk/lp/label/'+lp.slug;
       // DNA-Zusammenfassung generieren
+      // ═══════════════════════════════════════════════════════════════
+// ERGEBNIS.HTML ÄNDERUNG 1 von 2
+// In ergebnis.html: Suche nach dieser Zeile:
+//   function copyWidget(slug) {
+// FALLS diese Funktion noch nicht existiert → füge diese Funktion
+// irgendwo im <script> Block hinzu (z.B. ganz am Ende vor </script>)
+// ═══════════════════════════════════════════════════════════════
+
+function copyWidgetCode(slug) {
+  var code = '<script src="https://converto-server-production.up.railway.app/widget.js?slug=' + slug + '"></' + 'script>';
+  if(navigator.clipboard){
+    navigator.clipboard.writeText(code).then(function(){ showToast('✅ Widget-Code kopiert!'); });
+  } else {
+    var ta = document.createElement('textarea');
+    ta.value = code;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand('copy');
+    document.body.removeChild(ta);
+    showToast('✅ Widget-Code kopiert!');
+  }
+}
+
+
+// ═══════════════════════════════════════════════════════════════
+// ERGEBNIS.HTML ÄNDERUNG 2 von 2
+// In der Funktion buildLPButton(), suche nach dieser Zeile:
+//   var dnaHtml = '';
+// Füge DAVOR (also kurz vor var dnaHtml) diesen Block ein:
+// ═══════════════════════════════════════════════════════════════
+
+// Widget-Code Anzeige (direkt nach dem QR-Code Bereich, vor dnaHtml)
+var widgetHtml = '<div style="margin-top:10px;padding:12px;background:#f0f9ff;border:1.5px solid #bfdbfe;border-radius:10px;">' +
+  '<div style="font-size:.72rem;font-weight:800;color:#1d4ed8;margin-bottom:5px;">🔌 Widget-Code für deine Website</div>' +
+  '<div style="font-size:.7rem;color:#374151;margin-bottom:6px;">1 Zeile Code → WhatsApp-Button erscheint automatisch auf jeder Website:</div>' +
+  '<div style="background:#1e293b;border-radius:6px;padding:8px 10px;font-family:monospace;font-size:.62rem;color:#e2e8f0;word-break:break-all;margin-bottom:6px;line-height:1.6;">' +
+  '&lt;script src=&quot;https://converto-server-production.up.railway.app/widget.js?slug=' + lp.slug + '&quot;&gt;&lt;/script&gt;' +
+  '</div>' +
+  '<div style="display:flex;gap:6px;flex-wrap:wrap;">' +
+  '<button onclick="copyWidgetCode(\'' + lp.slug + '\')" style="padding:6px 14px;background:#1d4ed8;color:#fff;border:none;border-radius:6px;font-size:.72rem;font-weight:700;cursor:pointer;font-family:inherit;">Code kopieren</button>' +
+  '<a href="https://p.converdino.com/p/' + lp.slug + '" target="_blank" style="padding:6px 14px;background:#f0f9ff;border:1.5px solid #bfdbfe;color:#1d4ed8;border-radius:6px;font-size:.72rem;font-weight:700;text-decoration:none;display:inline-flex;align-items:center;">LP öffnen ↗</a>' +
+  '</div></div>';
+
+// Das bisherige return Statement in buildLPButton() (wenn LP aktiv) endet mit:
+// return '<div ...>...</div>' + dnaHtml;
+// Ändere es auf:
+// return '<div ...>...</div>' + widgetHtml + dnaHtml;
       var dnaHtml = '';
       if (lp.has_bot && lp.bot_config) {
         var bc = lp.bot_config;
