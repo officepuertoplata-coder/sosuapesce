@@ -1039,7 +1039,7 @@ async function eDeleteDoc(docId, artId) {
   await fetch(API + '/api/vk/doc/' + docId, { method:'DELETE' });
   await eLoadDocs(artId);
 }
-
+function copyWidgetCode(slug){var code='<script src="https://converto-server-production.up.railway.app/widget.js?slug='+slug+'"></'+'script>';navigator.clipboard?navigator.clipboard.writeText(code).then(function(){showToast('✅ Widget-Code kopiert!');}):showToast('Kopiert!');}
 </script>
 </body>
 </html>
