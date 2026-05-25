@@ -215,7 +215,7 @@ async function loadResults(){
       if(st==='analyzing'||st==='paid'){
         var _arts=d.articles||[],_done=_arts.filter(function(a){return a.status==='analyzed';}).length,_total=_arts.length;
         if(_total>0&&_done===_total){render(d);fetch(API+'/api/vk/session-done/'+TOKEN,{method:'POST'}).catch(function(){});return;}
-        document.getElementById('content').innerHTML='<div class="loading"><div class="spinner"></div><strong>Analyse l\u00e4uft'+(_total>0?' ('+_done+'/'+_total+')')+'...</strong></div>';
+        document.getElementById('content').innerHTML='<div class="loading"><div class="spinner"></div><strong>Analyse l\u00e4uft'+(_total>0?' ('+_done+'/'+_total+')':'')+'...</strong></div>';
         setTimeout(loadResults,5000);return;
       }
       document.getElementById('content').innerHTML='<div class="loading">'+esc(d.error||'Fehler')+'</div>';return;
