@@ -286,17 +286,6 @@ function render(data){
       // ── KONTROLL-LOOP + EINSPRUCH ────────────────────────────────────────
       html += buildKontrollBlock(a);
       html += '<div id="fq-section-'+a.id+'"></div>';
-      } else if(dnaNeedsQ){
-        // Braucht Fragen → Banner + auto-init
-        html+='<div class="dna-banner">';
-        html+='<div class="dna-banner-title">📋 Deine Angaben machen den Unterschied</div>';
-        html+='<div class="dna-banner-sub">Beantworte diese Fragen damit dein Verkaufsberater präzise Argumente hat und der Käufer alle wichtigen Fakten bekommt.</div>';
-        html+='</div>';
-        html+='<div id="fq-section-'+a.id+'"><div style="text-align:center;padding:16px;color:#6b7280;">⏳ Lade Fragen...</div></div>';
-      } else {
-        // Noch keine DNA generiert → Button
-        html+='<div id="fq-section-'+a.id+'"><button class="fq-optimize-btn" onclick="initFragen(\''+a.id+'\')" style="margin:14px 16px;width:calc(100% - 32px);">🎯 Bericht mit eigenen Angaben optimieren</button></div>';
-      }
     }
     try{html+=buildLPButton(a);}catch(e){console.error(e);}
     html+='</div>';
@@ -416,61 +405,46 @@ function buildKontrollBlock(a) {
   var an = a.analysis || {};
   var round = an.correction_round || 0;
   var needsEscalation = an.needs_escalation || round >= 3;
-
-  // Noch nicht analysiert
   if (a.status !== 'analyzed' || Object.keys(an).length < 3) return '';
 
+  var aid = a.id;
   var html = '';
 
   if (needsEscalation) {
-    // Eskalation
     html += '<div style="margin:12px 16px;padding:14px 16px;background:#fef2f2;border:2px solid #fecaca;border-radius:12px;">';
     html += '<div style="font-size:.88rem;font-weight:900;color:#991b1b;margin-bottom:4px;">🔧 Persönliche Prüfung erforderlich</div>';
     html += '<div style="font-size:.8rem;color:#7f1d1d;">Wir schauen uns das persönlich an und melden uns bei dir.</div>';
     html += '</div>';
-    // LP trotzdem ermöglichen
     return html;
   }
 
-  // Runden-Anzeige
-  var roundsLeft = 2 - round;
   var borderColor = round === 0 ? '#f59e0b' : '#ef4444';
   var bgColor = round === 0 ? '#fffbeb' : '#fef2f2';
   var titleColor = round === 0 ? '#92400e' : '#991b1b';
 
-  html += '<div style="margin:12px 16px;padding:14px 16px;background:'+bgColor+';border:2px solid '+borderColor+';border-radius:12px;">';
+  html += '<div style="margin:12px 16px;padding:14px 16px;background:' + bgColor + ';border:2px solid ' + borderColor + ';border-radius:12px;">';
   html += '<div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">';
-  html += '<div style="font-size:.88rem;font-weight:900;color:'+titleColor+';">🔍 Bitte kontrollieren</div>';
-  if (round > 0) html += '<div style="font-size:.72rem;background:'+borderColor+';color:#fff;padding:2px 8px;border-radius:10px;font-weight:800;">Korrektur '+round+'/2</div>';
+  html += '<div style="font-size:.88rem;font-weight:900;color:' + titleColor + ';">🔍 Bitte kontrollieren</div>';
+  if (round > 0) html += '<div style="font-size:.72rem;background:' + borderColor + ';color:#fff;padding:2px 8px;border-radius:10px;font-weight:800;">Korrektur ' + round + '/2</div>';
   html += '</div>';
   html += '<div style="font-size:.78rem;color:#78350f;margin-bottom:12px;">Stimmt das Ergebnis? Wenn nicht – beschreibe kurz was falsch ist.</div>';
-
-  // Einspruch Feld
-  html += '<textarea id="einspruch-'+a.id+'" style="width:100%;padding:10px;border:1.5px solid '+borderColor+';border-radius:8px;font-size:.82rem;font-family:inherit;height:70px;resize:vertical;background:#fff;" placeholder="z.B. Kein Elektro, Diesel. KM-Stand ist 150.000, nicht Reichweite. Modell: Peugeot Traveller."></textarea>';
-
+  html += '<textarea id="einspruch-' + aid + '" style="width:100%;padding:10px;border:1.5px solid ' + borderColor + ';border-radius:8px;font-size:.82rem;font-family:inherit;height:70px;resize:vertical;background:#fff;" placeholder="z.B. Kein Elektro, Diesel. KM-Stand ist 150.000, nicht Reichweite. Modell: Peugeot Traveller."></textarea>';
   html += '<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px;">';
-  // Alles korrekt → LP
-  html += '<button onclick="markiereKorrekt(''+a.id+'')" style="padding:11px;background:#f0fdf4;border:2px solid #25D366;border-radius:10px;font-size:.82rem;font-weight:800;color:#15803d;cursor:pointer;">✅ Alles korrekt</button>';
-  // Einspruch → Re-Analyse
-  html += '<button onclick="runEinspruch(''+a.id+'')" style="padding:11px;background:'+borderColor+';color:#fff;border:none;border-radius:10px;font-size:.82rem;font-weight:800;cursor:pointer;" id="einspruch-btn-'+a.id+'">⚡ Korrigieren</button>';
+  html += '<button onclick="markiereKorrekt(&#39;' + aid + '&#39;)" style="padding:11px;background:#f0fdf4;border:2px solid #25D366;border-radius:10px;font-size:.82rem;font-weight:800;color:#15803d;cursor:pointer;">✅ Alles korrekt</button>';
+  html += '<button id="einspruch-btn-' + aid + '" onclick="runEinspruch(&#39;' + aid + '&#39;)" style="padding:11px;background:' + borderColor + ';color:#fff;border:none;border-radius:10px;font-size:.82rem;font-weight:800;cursor:pointer;">⚡ Korrigieren</button>';
+  html += '</div>';
+  if (round >= 1) html += '<div style="font-size:.72rem;color:#ef4444;margin-top:8px;text-align:center;">Letzte Korrekturmöglichkeit</div>';
   html += '</div>';
 
-  if (roundsLeft <= 1) {
-    html += '<div style="font-size:.72rem;color:#ef4444;margin-top:8px;text-align:center;">Letzte Korrekturmöglichkeit</div>';
-  }
-
-  html += '</div>';
-
-  // Fragen-Sektion (optional zusätzlich)
   if (a.questions && a.questions.length > 0) {
-    var artAnswered = Object.keys(a.answers || {}).filter(function(k){return (a.answers||{})[k]&&k!=='q_sonstige';}).length;
+    var artAnswered = Object.keys(a.answers || {}).filter(function(k){ return (a.answers||{})[k] && k !== 'q_sonstige'; }).length;
     html += '<div style="padding:0 16px 4px;">';
-    html += '<button onclick="initFragen(''+a.id+'')" style="width:100%;padding:9px;background:none;border:1.5px dashed #d1d5db;border-radius:8px;font-size:.78rem;color:#6b7280;cursor:pointer;font-family:inherit;">+ Angaben ergänzen ('+artAnswered+'/'+a.questions.length+' beantwortet)</button>';
+    html += '<button onclick="initFragen(&#39;' + aid + '&#39;)" style="width:100%;padding:9px;background:none;border:1.5px dashed #d1d5db;border-radius:8px;font-size:.78rem;color:#6b7280;cursor:pointer;font-family:inherit;">+ Angaben ergänzen (' + artAnswered + '/' + a.questions.length + ' beantwortet)</button>';
     html += '</div>';
   }
-
   return html;
 }
+
 
 function markiereKorrekt(artId) {
   // Kontroll-Block ausblenden, LP-Button sichtbar machen
