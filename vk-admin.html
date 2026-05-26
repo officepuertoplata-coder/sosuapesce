@@ -169,7 +169,7 @@ tr:hover td{background:#f9fafb;}
   <button class="tbtn" onclick="showSection('business')" id="btnBusiness">🏢 Business</button>
   <button class="tbtn" onclick="showSection('aiconfig')" id="btnAiconfig">⚙️ KI Config</button>
   <button class="tbtn" onclick="showSection('escalations')" id="btnEscalations">📞 Anfragen</button>
-  <div class="nav-right"><button class="tbtn" onclick="doLogout()">Ausloggen</button></div>
+  <button class="tbtn" onclick="showSection('freicodes')" id="btnFreicodes">🔓 Freicodes</button><div class="nav-right"><button class="tbtn" onclick="doLogout()">Ausloggen</button></div>
 </nav>
 
 <div class="main">
@@ -987,6 +987,8 @@ async function deleteSession(id, phone) {
 }
 
 function showSection(name) {
+  var fcEl = document.getElementById('section-freicodes');
+  if (fcEl) { fcEl.style.display = name === 'freicodes' ? 'block' : 'none'; if (name === 'freicodes') loadFreicodes(); }
   document.getElementById('section-coupons').style.display  = name === 'coupons'   ? 'block' : 'none';
   document.getElementById('section-business').style.display = name === 'business'  ? 'block' : 'none';
   document.getElementById('section-orders').style.display   = name === 'orders'    ? 'block' : 'none';
@@ -998,7 +1000,8 @@ function showSection(name) {
   var bs = document.getElementById('section-botsandbox');
   if (bs) bs.style.display = name === 'botsandbox' ? 'block' : 'none';
   document.querySelectorAll('.tbtn').forEach(b => b.classList.remove('active'));
-  if (name === 'coupons')        { document.getElementById('btnCoupons').classList.add('active');   loadCoupons(); }
+  if (name === 'freicodes')      { var bfc = document.getElementById('btnFreicodes'); if(bfc) bfc.classList.add('active'); loadFreicodes(); }
+  else if (name === 'coupons') { document.getElementById('btnCoupons').classList.add('active');   loadCoupons(); }
   else if (name === 'business')  { document.getElementById('btnBusiness').classList.add('active');  loadBusinessDiscounts(); }
   else if (name === 'verkaeufe') { document.getElementById('btnVerkaeufe').classList.add('active'); loadVerkaeufe(); }
   else if (name === 'botsandbox'){ document.getElementById('btnBotsandbox').classList.add('active'); loadSandboxLPs(); switchSandboxTab('bot'); }
@@ -2354,6 +2357,77 @@ document.addEventListener('click', function(e) {
   var modal = document.getElementById('refine-modal');
   if (e.target === modal) closeRefineModal();
 });
+
+// ════════════════════════════════════════════
+// FREICODES
+// ════════════════════════════════════════════
+async function loadFreicodes() {
+  var tbody = document.getElementById('fc-table-body');
+  if (!tbody) return;
+  tbody.innerHTML = '<tr><td colspan="5" class="msg">Lade...</td></tr>';
+  try {
+    var r = await fetch(API + '/api/vk/freicodes');
+    var d = await r.json();
+    var list = d.freicodes || [];
+    if (!list.length) { tbody.innerHTML = '<tr><td colspan="5" class="msg">Noch keine Codes erstellt</td></tr>'; return; }
+    tbody.innerHTML = list.map(function(fc) {
+      var created = new Date(fc.created_at).toLocaleDateString('de-AT',{day:'2-digit',month:'2-digit',year:'2-digit'});
+      var usedAt  = fc.used_at ? new Date(fc.used_at).toLocaleDateString('de-AT',{day:'2-digit',month:'2-digit',year:'2-digit'}) : '—';
+      var isActive = fc.status === 'active';
+      return '<tr>' +
+        '<td><span style="font-family:monospace;font-weight:900;font-size:.9rem;letter-spacing:.1em;color:' + (isActive ? '#15803d' : '#6b7280') + ';cursor:pointer;" onclick="copyFreicodeText(\'' + esc(fc.code) + '\')" title="Klicken zum Kopieren">' + esc(fc.code) + '</span></td>' +
+        '<td style="color:var(--mu);">' + esc(fc.note || '—') + '</td>' +
+        '<td style="font-size:.8rem;color:var(--mu);">' + created + '</td>' +
+        '<td><span class="badge ' + (isActive ? 's-open' : 's-expired') + '">' + (isActive ? '✅ Aktiv' : '⬜ Eingelöst') + '</span></td>' +
+        '<td style="font-size:.8rem;color:var(--mu);">' + usedAt + '</td>' +
+      '</tr>';
+    }).join('');
+  } catch(e) {
+    tbody.innerHTML = '<tr><td colspan="5" class="msg" style="color:var(--red);">Fehler: ' + e.message + '</td></tr>';
+  }
+}
+
+async function generateFreicode() {
+  var note = (document.getElementById('fc-note') ? document.getElementById('fc-note').value : '').trim();
+  var errEl = document.getElementById('fc-err');
+  var result = document.getElementById('fc-gen-result');
+  var codeEl = document.getElementById('fc-new-code');
+  errEl.textContent = '';
+  result.style.display = 'none';
+  try {
+    var r = await fetch(API + '/api/vk/freicodes/generate', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ note: note })
+    });
+    var d = await r.json();
+    if (d.success && d.freicode) {
+      codeEl.textContent = d.freicode.code;
+      result.style.display = 'block';
+      document.getElementById('fc-note').value = '';
+      showToast('✅ Freicode "' + d.freicode.code + '" erstellt!');
+      loadFreicodes();
+    } else {
+      errEl.textContent = d.error || 'Unbekannter Fehler';
+    }
+  } catch(e) { errEl.textContent = e.message; }
+}
+
+function copyFreicodeEl(el) {
+  var code = el.textContent.trim();
+  navigator.clipboard.writeText(code).then(function() {
+    var orig = el.textContent;
+    el.textContent = '✅ Kopiert!';
+    setTimeout(function() { el.textContent = orig; }, 1500);
+  });
+}
+
+function copyFreicodeText(code) {
+  navigator.clipboard.writeText(code).then(function() {
+    showToast('✅ ' + code + ' kopiert!');
+  });
+}
+
 </script>
 
 <!-- ═══ REFINE MODAL ═══ -->
@@ -2395,6 +2469,50 @@ document.addEventListener('click', function(e) {
     </div>
   </div>
 </div>
+
+  <!-- ════════════════════════════════════════════
+       FREICODES
+  ════════════════════════════════════════════ -->
+  <div id="section-freicodes" style="display:none;">
+    <div class="table-box">
+      <div class="table-hd">
+        <h2>🔓 Freicodes</h2>
+        <span style="font-size:.75rem;color:rgba(255,255,255,.7);">Einmal-Codes für kostenfreie Analyse</span>
+      </div>
+
+      <!-- Code generieren -->
+      <div style="padding:18px;background:#f9fafb;border-bottom:1px solid var(--border);">
+        <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;">
+          <div style="flex:1;min-width:200px;">
+            <label style="font-size:.7rem;font-weight:800;color:var(--mu);display:block;margin-bottom:4px;">NOTIZ (Kundenname)</label>
+            <input id="fc-note" placeholder="z.B. Max Mustermann" style="width:100%;padding:8px 10px;border:1.5px solid var(--border);border-radius:7px;font-size:.85rem;">
+          </div>
+          <button class="btn btn-g" onclick="generateFreicode()">+ Code generieren</button>
+        </div>
+        <div id="fc-gen-result" style="display:none;margin-top:14px;background:#f0fdf4;border:1.5px solid #86efac;border-radius:10px;padding:16px;text-align:center;">
+          <div style="font-size:.75rem;color:var(--mu);margin-bottom:6px;">Neuer Freicode — klicken zum Kopieren</div>
+          <div id="fc-new-code" onclick="copyFreicodeEl(this)" style="font-family:monospace;font-size:2rem;font-weight:900;letter-spacing:.2em;color:#15803d;cursor:pointer;" title="Klicken zum Kopieren">—</div>
+          <div style="font-size:.72rem;color:var(--mu);margin-top:4px;">Einmal verwendbar</div>
+        </div>
+        <div id="fc-err" style="color:var(--red);font-size:.78rem;margin-top:8px;"></div>
+      </div>
+
+      <!-- Code-Liste -->
+      <table>
+        <thead><tr>
+          <th>Code</th>
+          <th>Notiz</th>
+          <th>Erstellt</th>
+          <th>Status</th>
+          <th>Eingelöst am</th>
+        </tr></thead>
+        <tbody id="fc-table-body">
+          <tr><td colspan="5" class="msg">Lade...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+
 </div><!-- end div.main -->
 </body>
 </html>
